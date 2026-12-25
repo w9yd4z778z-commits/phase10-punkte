@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#20234b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Phase 10">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Phase 10 Punkte-Champion</title>
+<style>
+:root{--ink:#20234b;--muted:#667085;--bg:#f4f5fb;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#20243a;padding:env(safe-area-inset-top) 12px calc(18px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:auto}
+header{background:linear-gradient(135deg,#20234b,#414b91);color:white;border-radius:22px;padding:20px;margin:8px 0 16px;box-shadow:0 8px 24px #20234b22}
+header .top{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:27px;margin:8px 0 3px;letter-spacing:.3px}
+.sub{color:#d9dcff;font-size:13px}
+.pills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.pill{background:#ffffff1c;border-radius:13px;padding:9px 11px}
+.pill small{display:block;color:#d9dcff;font-size:11px}.pill strong{font-size:22px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 9px}
+.section-title h2{font-size:18px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.player{border-radius:18px;padding:12px;min-width:0;box-shadow:0 3px 12px #20234b0c}
+.player-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.avatar{width:34px;height:34px;border-radius:11px;background:#ffffffb8;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.name{width:100%;min-width:0;border:0;background:transparent;font-weight:750;font-size:15px;color:#20243a;padding:5px 2px}
+.phase{font-size:11px;font-weight:750;background:#ffffffc9;border-radius:20px;padding:5px 8px;white-space:nowrap}
+.scorebox{background:#ffffffd9;border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.scorebox small{font-size:11px;color:#606579;display:block}
+.scorebox strong{font-size:25px;line-height:1.2;font-variant-numeric:tabular-nums}
+label{font-size:11px;font-weight:700;color:#45495c;display:block;margin:4px 0}
+input[type=number]{width:100%;border:2px solid #ffffff;background:#fff;border-radius:11px;padding:10px;font-size:19px;font-weight:700;color:#20243a;outline:none;min-width:0}
+input:focus{border-color:#697ee0}
+.check{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:12px;font-weight:650;color:#34384b}
+.check input{width:18px;height:18px;accent-color:#536bd6}
+button{border:0;border-radius:13px;padding:12px 14px;font-size:14px;font-weight:750;cursor:pointer}
+.actions{display:grid;grid-template-columns:1fr 1.3fr;gap:9px;margin:12px 0}
+.primary{background:#1b9a67;color:white}.secondary{background:#e5e8f4;color:#30375f}
+.danger{background:#fee4e7;color:#a52e42;width:100%;margin-top:8px}
+.board{background:white;border-radius:17px;padding:13px;margin-top:12px}
+.rank{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid #edf0f5;font-size:14px}
+.rank:last-child{border:0}
+.note{font-size:11px;color:var(--muted);text-align:center;margin:13px 4px}
+@media(max-width:360px){body{padding-left:8px;padding-right:8px}.grid{gap:7px}.player{padding:9px}.name{font-size:13px}.scorebox strong{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="top"><span style="font-size:12px;font-weight:800;letter-spacing:1px">🎴 KARTENSPIEL</span><span id="roundTag" style="background:#ffffff24;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700">RUNDE 1</span></div>
+ <h1>PHASE 10</h1><div class="sub">Punkte-Champion · Dein Spiel, deine Punkte</div>
+ <div class="pills">
+  <div class="pill"><small>Runde</small><strong id="roundNum">1</strong></div>
+  <div class="pill"><small>Spieler</small><strong id="playerNum">4</strong></div>
+  <div class="pill"><small>Phasen</small><strong>10</strong></div>
+ </div>
+</header>
+<div class="section-title"><h2>👥 Spieler & Punkte</h2><span style="font-size:11px;color:#667085">Alle auf einen Blick</span></div>
+<div class="grid" id="players"></div>
+<div class="actions">
+ <button class="secondary" id="add">＋ Spieler</button>
+ <button class="primary" id="finish">✓ Runde abschließen</button>
+</div>
+<div class="board">
+ <div class="section-title" style="margin:0 0 5px"><h2>🏆 Rangliste</h2><span style="font-size:11px;color:#168653;font-weight:700">AKTUELL</span></div>
+ <div id="ranking"></div>
+</div>
+<button class="secondary" id="undo" style="width:100%;margin-top:10px">↶ Letzte Runde rückgängig</button>
+<button class="danger" id="reset">Neues Spiel starten</button>
+<p class="note">Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
+</main>
+<script>
+const colors=[
+ {bg:"#e5edff",emoji:"🔵"},{bg:"#ddf5e8",emoji:"🟢"},{bg:"#fff0ce",emoji:"🟡"},
+ {bg:"#ffe1e5",emoji:"🔴"},{bg:"#ede2ff",emoji:"🟣"},{bg:"#ffe8d6",emoji:"🟠"}
+];
+const initial=()=>({round:1,nextId:5,players:[1,2,3,4].map(i=>({id:i,name:"Spieler "+i,phase:1,total:0,entry:""})),done:[],history:[]});
+let state;
+try{state=JSON.parse(localStorage.getItem("phase10-state"))||initial()}catch{state=initial()}
+function save(){localStorage.setItem("phase10-state",JSON.stringify(state))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+ document.getElementById("roundNum").textContent=state.round;
+ document.getElementById("roundTag").textContent="RUNDE "+state.round;
+ document.getElementById("playerNum").textContent=state.players.length;
+ const root=document.getElementById("players");root.innerHTML="";
+ state.players.forEach((p,i)=>{
+  const c=colors[i];
+  const el=document.createElement("section");el.className="player";el.style.background=c.bg;
+  el.innerHTML=`<div class="player-head"><div class="avatar">${c.emoji}</div><input class="name" aria-label="Spielername" value="${esc(p.name)}" data-name="${p.id}"><span class="phase">${p.phase>10?"🏆 Fertig":"P"+p.phase}</span></div>
+  <div class="scorebox"><small>GESAMTPUNKTE</small><strong>${p.total}</strong></div>
+  <label for="entry-${p.id}">PUNKTE DIESER RUNDE</label>
+  <input id="entry-${p.id}" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="${esc(p.entry)}" data-entry="${p.id}">
+  <label class="check"><input type="checkbox" data-done="${p.id}" ${state.done.includes(p.id)?"checked":""} ${p.phase>10?"disabled":""}> Phase geschafft</label>`;
+  root.appendChild(el);
+ });
+ root.querySelectorAll("[data-name]").forEach(x=>x.addEventListener("input",e=>{const p=state.players.find(p=>p.id==e.target.dataset.name);p.name=e.target.value;save();renderRanking()}));
+ root.querySelectorAll("[data-entry]").forEach(x=>x.addEventListener("input",e=>{const p=state.players.find(p=>p.id==e.target.dataset.entry);p.entry=e.target.value;save()}));
+ root.querySelectorAll("[data-done]").forEach(x=>x.addEventListener("change",e=>{const id=Number(e.target.dataset.done);state.done=e.target.checked?[...state.done,id]:state.done.filter(v=>v!==id);save()}));
+ renderRanking();
+ document.getElementById("add").disabled=state.players.length>=6;
+ document.getElementById("undo").disabled=!state.history.length;
+}
+function renderRanking(){
+ const sorted=[...state.players].sort((a,b)=>a.total-b.total);
+ document.getElementById("ranking").innerHTML=sorted.map((p,i)=>`<div class="rank"><span>${i===0?"👑":(i+1)+". "} ${esc(p.name)} <small style="color:#667085">· ${p.phase>10?"Fertig":"Phase "+p.phase}</small></span><strong>${p.total} Pkt.</strong></div>`).join("");
+}
+document.getElementById("add").onclick=()=>{if(state.players.length>=6)return;state.players.push({id:state.nextId++,name:"Spieler "+(state.players.length+1),phase:1,total:0,entry:""});save();render()};
+document.getElementById("finish").onclick=()=>{
+ if(!confirm("Runde abschließen und eingegebene Punkte addieren?"))return;
+ state.history.push(JSON.stringify({round:state.round,players:state.players,done:state.done,nextId:state.nextId}));
+ state.players=state.players.map(p=>({...p,total:p.total+Math.max(0,Math.floor(Number(p.entry)||0)),phase:state.done.includes(p.id)?Math.min(11,p.phase+1):p.phase,entry:""}));
+ state.done=[];state.round++;save();render();
+};
+document.getElementById("undo").onclick=()=>{
+ if(!state.history.length)return;
+ const old=JSON.parse(state.history.pop());state.round=old.round;state.players=old.players;state.done=old.done;state.nextId=old.nextId;save();render();
+};
+document.getElementById("reset").onclick=()=>{
+ if(!confirm("Wirklich ein neues Spiel starten? Der bisherige Spielstand wird gelöscht."))return;
+ state=initial();save();render();
+};
+if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("./sw.js").catch(()=>{})}
+render();
+</script>
+</body></html>
