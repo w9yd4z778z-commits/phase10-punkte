@@ -3,129 +3,230 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#20234b">
+<meta name="theme-color" content="#24245d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Phase 10">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Phase 10 Punkte-Champion</title>
+<title>Phase 10 – Punkte-Champion</title>
 <style>
-:root{--ink:#20234b;--muted:#667085;--bg:#f4f5fb;--card:#fff}
+:root{--ink:#25264f;--muted:#70758b;--bg:#f4f5fb;--card:#fff;--line:#e9eaf3;--purple:#5957d8;--green:#15976a;--gold:#ffbf3f}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#20243a;padding:env(safe-area-inset-top) 12px calc(18px + env(safe-area-inset-bottom))}
+body{margin:0;background:radial-gradient(circle at 90% 0%,#e9eaff 0,transparent 35%),var(--bg);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#252743;padding:env(safe-area-inset-top) 12px calc(22px + env(safe-area-inset-bottom))}
 main{max-width:760px;margin:auto}
-header{background:linear-gradient(135deg,#20234b,#414b91);color:white;border-radius:22px;padding:20px;margin:8px 0 16px;box-shadow:0 8px 24px #20234b22}
-header .top{display:flex;justify-content:space-between;align-items:center}
-h1{font-size:27px;margin:8px 0 3px;letter-spacing:.3px}
-.sub{color:#d9dcff;font-size:13px}
-.pills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
-.pill{background:#ffffff1c;border-radius:13px;padding:9px 11px}
-.pill small{display:block;color:#d9dcff;font-size:11px}.pill strong{font-size:22px}
-.section-title{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 9px}
-.section-title h2{font-size:18px;margin:0}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.player{border-radius:18px;padding:12px;min-width:0;box-shadow:0 3px 12px #20234b0c}
-.player-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
-.avatar{width:34px;height:34px;border-radius:11px;background:#ffffffb8;display:grid;place-items:center;font-size:20px;flex-shrink:0}
-.name{width:100%;min-width:0;border:0;background:transparent;font-weight:750;font-size:15px;color:#20243a;padding:5px 2px}
-.phase{font-size:11px;font-weight:750;background:#ffffffc9;border-radius:20px;padding:5px 8px;white-space:nowrap}
-.scorebox{background:#ffffffd9;border-radius:12px;padding:8px 10px;margin-bottom:8px}
-.scorebox small{font-size:11px;color:#606579;display:block}
-.scorebox strong{font-size:25px;line-height:1.2;font-variant-numeric:tabular-nums}
-label{font-size:11px;font-weight:700;color:#45495c;display:block;margin:4px 0}
-input[type=number]{width:100%;border:2px solid #ffffff;background:#fff;border-radius:11px;padding:10px;font-size:19px;font-weight:700;color:#20243a;outline:none;min-width:0}
-input:focus{border-color:#697ee0}
-.check{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:12px;font-weight:650;color:#34384b}
-.check input{width:18px;height:18px;accent-color:#536bd6}
-button{border:0;border-radius:13px;padding:12px 14px;font-size:14px;font-weight:750;cursor:pointer}
-.actions{display:grid;grid-template-columns:1fr 1.3fr;gap:9px;margin:12px 0}
-.primary{background:#1b9a67;color:white}.secondary{background:#e5e8f4;color:#30375f}
-.danger{background:#fee4e7;color:#a52e42;width:100%;margin-top:8px}
-.board{background:white;border-radius:17px;padding:13px;margin-top:12px}
-.rank{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid #edf0f5;font-size:14px}
-.rank:last-child{border:0}
-.note{font-size:11px;color:var(--muted);text-align:center;margin:13px 4px}
-@media(max-width:360px){body{padding-left:8px;padding-right:8px}.grid{gap:7px}.player{padding:9px}.name{font-size:13px}.scorebox strong{font-size:22px}}
+.hero{background:linear-gradient(135deg,#24245d 0%,#4146a1 58%,#6b64df 100%);color:white;border-radius:25px;padding:20px;margin:9px 0 16px;box-shadow:0 12px 30px #29276625;position:relative;overflow:hidden}
+.hero:after{content:"🎴";position:absolute;right:13px;bottom:-17px;font-size:94px;opacity:.12;transform:rotate(-12deg)}
+.hero-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.kicker{font-size:11px;font-weight:850;letter-spacing:1.2px;color:#dcddff}
+.round-tag{background:#ffffff24;padding:7px 11px;border-radius:30px;font-size:12px;font-weight:800}
+h1{font-size:29px;line-height:1.05;margin:12px 0 5px;letter-spacing:.3px;position:relative;z-index:1}
+.subtitle{font-size:13px;color:#e0e1ff;position:relative;z-index:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:17px;position:relative;z-index:1}
+.stat{background:#ffffff1c;border:1px solid #ffffff14;border-radius:14px;padding:9px 10px}.stat small{display:block;color:#dfe0ff;font-size:10px;font-weight:700}.stat strong{font-size:22px;font-variant-numeric:tabular-nums}
+.panel{background:#fff;border:1px solid #ececf5;border-radius:22px;padding:17px;box-shadow:0 5px 18px #25264f09;margin:13px 0}
+.panel h2{font-size:19px;margin:0 0 5px;color:var(--ink)}
+.intro{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 16px}
+.count-label{display:block;font-size:12px;font-weight:800;color:#454965;margin:12px 0 7px}
+select,input[type=text],input[type=number]{font:inherit}
+select{width:100%;padding:13px 14px;border:1.5px solid #dfe1f0;border-radius:13px;background:#fafaff;color:var(--ink);font-size:16px;font-weight:750;outline:none}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.setup-player{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:#fbfbff;min-width:0}
+.setup-avatar{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;font-size:17px}
+.setup-player input{width:100%;min-width:0;border:0;background:transparent;padding:7px 0;font-size:14px;font-weight:700;color:var(--ink);outline:none}
+button{border:0;border-radius:14px;padding:13px 15px;font-size:14px;font-weight:800;cursor:pointer;transition:transform .08s ease,filter .15s ease}
+button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:linear-gradient(135deg,#5957d8,#7774ed);color:white;box-shadow:0 6px 14px #5957d82c}
+.secondary{background:#ebedfa;color:#383b70}.green{background:linear-gradient(135deg,#13895e,#1db783);color:white;box-shadow:0 6px 14px #15976a22}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
+.full{width:100%;margin-top:14px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:15px 3px 9px;gap:8px}.section-head h2{font-size:18px;margin:0;color:var(--ink)}.section-head span{font-size:11px;color:var(--muted);font-weight:650}
+.players-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.player{border-radius:19px;padding:12px;min-width:0;box-shadow:0 4px 14px #25264f0c;border:1px solid #ffffffb0}
+.player-head{display:flex;align-items:center;gap:7px;margin-bottom:10px;min-width:0}
+.avatar{width:32px;height:32px;border-radius:11px;background:#ffffffc9;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.player-name{width:100%;min-width:0;border:0;background:transparent;font-weight:800;font-size:14px;color:#252743;padding:5px 1px;outline:none}
+.phase-pill{font-size:10px;font-weight:850;background:#ffffffd8;border-radius:30px;padding:6px 8px;white-space:nowrap;color:#3b3d68}
+.phase-info{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:750;color:#3e4261;margin:2px 0 6px}
+.progress{height:7px;background:#ffffffa8;border-radius:20px;overflow:hidden;margin-bottom:10px}.progress>span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#6462dc,#8b88f5)}
+.scorebox{background:#ffffffdf;border-radius:13px;padding:8px 10px;margin-bottom:9px}.scorebox small{font-size:10px;color:#656a80;display:block;font-weight:750;letter-spacing:.3px}.scorebox strong{font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums;color:#252743}
+.field-label{font-size:10px;font-weight:850;color:#454965;display:block;margin:5px 0}
+input[type=number]{width:100%;border:1.5px solid #ffffff;background:#fff;border-radius:11px;padding:10px;font-size:19px;font-weight:800;color:#252743;outline:none;min-width:0}
+input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 3px #7774ed20}
+.check{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:11px;font-weight:750;color:#34384b;line-height:1.3}.check input{width:18px;height:18px;accent-color:#5a59d7;flex-shrink:0}
+.player.finished-player{outline:2px solid #e8b340}
+.player.finished-player .phase-pill{background:#fff0bd;color:#7a5100}
+.board{background:white;border:1px solid #ececf5;border-radius:19px;padding:13px;margin-top:14px;box-shadow:0 4px 15px #25264f08}
+.rank{display:flex;justify-content:space-between;align-items:center;padding:10px 3px;border-bottom:1px solid #eff0f6;font-size:13px;gap:8px}.rank:last-child{border:0}.rank-name{min-width:0;overflow-wrap:anywhere}.rank small{color:var(--muted);font-size:10px}.rank strong{white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
+.winner-panel{background:linear-gradient(135deg,#fff8df,#fff0bd);border:1px solid #f2d47c;border-radius:22px;padding:19px;text-align:center;margin:14px 0;box-shadow:0 8px 24px #c28a1b18}
+.crown{font-size:52px;line-height:1.2;filter:drop-shadow(0 3px 2px #c18b2b35)}
+.winner-kicker{font-size:11px;font-weight:900;letter-spacing:1.4px;color:#8b6112;margin-top:5px}
+.winner-name{font-size:25px;font-weight:900;color:#4b3510;margin:5px 0 3px;overflow-wrap:anywhere}
+.winner-points{font-size:13px;color:#76551c;font-weight:750}
+.winner-note{font-size:12px;color:#80652d;line-height:1.45;margin:8px 0 0}
+.note{font-size:11px;color:var(--muted);text-align:center;margin:14px 4px 4px;line-height:1.5}
+.hidden{display:none!important}
+@media(max-width:370px){body{padding-left:8px;padding-right:8px}.hero{padding:17px}.players-grid,.setup-grid{gap:7px}.player{padding:9px}.player-name{font-size:12px}.phase-pill{font-size:9px;padding:5px 6px}.scorebox strong{font-size:21px}.setup-player{padding:7px}.setup-player input{font-size:12px}}
 </style>
 </head>
 <body>
 <main>
-<header>
- <div class="top"><span style="font-size:12px;font-weight:800;letter-spacing:1px">🎴 KARTENSPIEL</span><span id="roundTag" style="background:#ffffff24;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700">RUNDE 1</span></div>
- <h1>PHASE 10</h1><div class="sub">Punkte-Champion · Dein Spiel, deine Punkte</div>
- <div class="pills">
-  <div class="pill"><small>Runde</small><strong id="roundNum">1</strong></div>
-  <div class="pill"><small>Spieler</small><strong id="playerNum">4</strong></div>
-  <div class="pill"><small>Phasen</small><strong>10</strong></div>
+<section id="setupScreen">
+ <header class="hero">
+  <div class="hero-top"><span class="kicker">🎴 KARTENSPIEL</span><span class="round-tag">NEUES SPIEL</span></div>
+  <h1>PHASE 10</h1><div class="subtitle">Punkte-Champion · Bereit für die nächste Runde?</div>
+ </header>
+ <section class="panel">
+  <h2>👥 Wer spielt mit?</h2>
+  <p class="intro">Lege zuerst fest, wie viele Personen mitspielen. Anschließend trägt jeder Spieler seinen Namen ein.</p>
+  <label class="count-label" for="playerCount">ANZAHL DER SPIELER</label>
+  <select id="playerCount">
+   <option value="2">2 Spieler</option><option value="3">3 Spieler</option><option value="4" selected>4 Spieler</option><option value="5">5 Spieler</option><option value="6">6 Spieler</option>
+  </select>
+  <div class="section-head"><h2 style="font-size:15px">✍️ Spielernamen</h2><span>Jeder trägt sich selbst ein</span></div>
+  <div class="setup-grid" id="setupNames"></div>
+  <button class="primary full" id="startGame">🎲 Spiel starten</button>
+ </section>
+ <p class="note">Für 2 bis 6 Spieler · Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
+</section>
+
+<section id="gameScreen" class="hidden">
+ <header class="hero">
+  <div class="hero-top"><span class="kicker">🎴 KARTENSPIEL</span><span id="roundTag" class="round-tag">RUNDE 1</span></div>
+  <h1>PHASE 10</h1><div class="subtitle">Punkte-Champion · Jeder Punkt zählt!</div>
+  <div class="stats">
+   <div class="stat"><small>RUNDE</small><strong id="roundNum">1</strong></div>
+   <div class="stat"><small>SPIELER</small><strong id="playerNum">4</strong></div>
+   <div class="stat"><small>PHASEN</small><strong>10</strong></div>
+  </div>
+ </header>
+ <section id="winnerPanel" class="winner-panel hidden" aria-live="polite"></section>
+ <div class="section-head"><h2>👥 Spieler & Punkte</h2><span>Aktuelle Phase und Punkte</span></div>
+ <div class="players-grid" id="players"></div>
+ <div class="actions" id="roundActions">
+  <button class="secondary" id="undo">↶ Runde zurück</button>
+  <button class="green" id="finish">✓ Runde abschließen</button>
  </div>
-</header>
-<div class="section-title"><h2>👥 Spieler & Punkte</h2><span style="font-size:11px;color:#667085">Alle auf einen Blick</span></div>
-<div class="grid" id="players"></div>
-<div class="actions">
- <button class="secondary" id="add">＋ Spieler</button>
- <button class="primary" id="finish">✓ Runde abschließen</button>
-</div>
-<div class="board">
- <div class="section-title" style="margin:0 0 5px"><h2>🏆 Rangliste</h2><span style="font-size:11px;color:#168653;font-weight:700">AKTUELL</span></div>
- <div id="ranking"></div>
-</div>
-<button class="secondary" id="undo" style="width:100%;margin-top:10px">↶ Letzte Runde rückgängig</button>
-<button class="danger" id="reset">Neues Spiel starten</button>
-<p class="note">Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
+ <div class="board">
+  <div class="section-head" style="margin:0 3px 5px"><h2>📊 Rangliste</h2><span id="rankingCaption">Niedrigste Punktzahl vorne</span></div>
+  <div id="ranking"></div>
+ </div>
+ <button class="secondary full" id="newGame">＋ Neues Spiel einrichten</button>
+ <p class="note">Tipp: Trage pro Runde die Punkte ein und markiere bei jedem Spieler, ob er seine Phase geschafft hat. Die Phase wird dann automatisch weitergezählt.</p>
+</section>
 </main>
 <script>
+'use strict';
 const colors=[
- {bg:"#e5edff",emoji:"🔵"},{bg:"#ddf5e8",emoji:"🟢"},{bg:"#fff0ce",emoji:"🟡"},
- {bg:"#ffe1e5",emoji:"🔴"},{bg:"#ede2ff",emoji:"🟣"},{bg:"#ffe8d6",emoji:"🟠"}
+ {bg:'#e5edff',emoji:'🔵'},{bg:'#ddf5e8',emoji:'🟢'},{bg:'#fff0ce',emoji:'🟡'},
+ {bg:'#ffe1e5',emoji:'🔴'},{bg:'#ede2ff',emoji:'🟣'},{bg:'#ffe8d6',emoji:'🟠'}
 ];
-const initial=()=>({round:1,nextId:5,players:[1,2,3,4].map(i=>({id:i,name:"Spieler "+i,phase:1,total:0,entry:""})),done:[],history:[]});
-let state;
-try{state=JSON.parse(localStorage.getItem("phase10-state"))||initial()}catch{state=initial()}
-function save(){localStorage.setItem("phase10-state",JSON.stringify(state))}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+let draftNames=['','','','','',''];
+let state=null;
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function clone(x){return JSON.parse(JSON.stringify(x));}
+function save(){try{if(state)localStorage.setItem('phase10-state-v2',JSON.stringify(state));}catch(e){console.warn('Spielstand konnte nicht gespeichert werden.',e);}}
+function showSetup(){ $('setupScreen').classList.remove('hidden');$('gameScreen').classList.add('hidden');renderSetup(); }
+function showGame(){ $('setupScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');render(); }
+function renderSetup(){
+ const count=Number($('playerCount').value)||4;
+ const root=$('setupNames');root.innerHTML='';
+ for(let i=0;i<count;i++){
+  const item=document.createElement('label');item.className='setup-player';
+  item.innerHTML=`<span class="setup-avatar" style="background:${colors[i].bg}">${colors[i].emoji}</span><input type="text" maxlength="24" autocomplete="off" placeholder="Name Spieler ${i+1}" aria-label="Name Spieler ${i+1}" value="${esc(draftNames[i])}" data-draft="${i}">`;
+  root.appendChild(item);
+ }
+ root.querySelectorAll('[data-draft]').forEach(input=>input.addEventListener('input',e=>{draftNames[Number(e.target.dataset.draft)]=e.target.value;}));
+}
+function createGame(){
+ const count=Number($('playerCount').value)||4;
+ state={round:1,nextId:count+1,players:Array.from({length:count},(_,i)=>({id:i+1,name:draftNames[i].trim()||`Spieler ${i+1}`,phase:1,total:0,entry:''})),done:[],history:[],finished:false,winnerIds:[]};
+ save();showGame();
+}
 function render(){
- document.getElementById("roundNum").textContent=state.round;
- document.getElementById("roundTag").textContent="RUNDE "+state.round;
- document.getElementById("playerNum").textContent=state.players.length;
- const root=document.getElementById("players");root.innerHTML="";
+ if(!state)return;
+ $('roundNum').textContent=state.round;$('roundTag').textContent=state.finished?'SPIEL BEENDET':'RUNDE '+state.round;$('playerNum').textContent=state.players.length;
+ const root=$('players');root.innerHTML='';
  state.players.forEach((p,i)=>{
-  const c=colors[i];
-  const el=document.createElement("section");el.className="player";el.style.background=c.bg;
-  el.innerHTML=`<div class="player-head"><div class="avatar">${c.emoji}</div><input class="name" aria-label="Spielername" value="${esc(p.name)}" data-name="${p.id}"><span class="phase">${p.phase>10?"🏆 Fertig":"P"+p.phase}</span></div>
-  <div class="scorebox"><small>GESAMTPUNKTE</small><strong>${p.total}</strong></div>
-  <label for="entry-${p.id}">PUNKTE DIESER RUNDE</label>
-  <input id="entry-${p.id}" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="${esc(p.entry)}" data-entry="${p.id}">
-  <label class="check"><input type="checkbox" data-done="${p.id}" ${state.done.includes(p.id)?"checked":""} ${p.phase>10?"disabled":""}> Phase geschafft</label>`;
+  const c=colors[i%colors.length];const completed=p.phase>10;const el=document.createElement('section');
+  el.className='player'+(completed?' finished-player':'');el.style.background=c.bg;
+  const phaseLabel=completed?'🏁 Phase 10':`Phase ${p.phase} von 10`;
+  const pct=completed?100:(p.phase-1)*10;
+  el.innerHTML=`
+   <div class="player-head"><div class="avatar">${c.emoji}</div><input class="player-name" type="text" maxlength="24" aria-label="Name von ${esc(p.name)}" value="${esc(p.name)}" data-name="${p.id}"><span class="phase-pill">${completed?'FERTIG':'P'+p.phase}</span></div>
+   <div class="phase-info"><span>${phaseLabel}</span><span>${completed?'10/10':p.phase+'/10'}</span></div>
+   <div class="progress"><span style="width:${pct}%"></span></div>
+   <div class="scorebox"><small>GESAMTPUNKTE</small><strong>${p.total}</strong></div>
+   <label class="field-label" for="entry-${p.id}">PUNKTE DIESER RUNDE</label>
+   <input id="entry-${p.id}" type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="0" value="${esc(p.entry)}" data-entry="${p.id}" ${state.finished?'disabled':''}>
+   <label class="check"><input type="checkbox" data-done="${p.id}" ${state.done.includes(p.id)?'checked':''} ${completed||state.finished?'disabled':''}> Phase geschafft</label>`;
   root.appendChild(el);
  });
- root.querySelectorAll("[data-name]").forEach(x=>x.addEventListener("input",e=>{const p=state.players.find(p=>p.id==e.target.dataset.name);p.name=e.target.value;save();renderRanking()}));
- root.querySelectorAll("[data-entry]").forEach(x=>x.addEventListener("input",e=>{const p=state.players.find(p=>p.id==e.target.dataset.entry);p.entry=e.target.value;save()}));
- root.querySelectorAll("[data-done]").forEach(x=>x.addEventListener("change",e=>{const id=Number(e.target.dataset.done);state.done=e.target.checked?[...state.done,id]:state.done.filter(v=>v!==id);save()}));
- renderRanking();
- document.getElementById("add").disabled=state.players.length>=6;
- document.getElementById("undo").disabled=!state.history.length;
+ root.querySelectorAll('[data-name]').forEach(x=>x.addEventListener('input',e=>{const p=state.players.find(v=>v.id===Number(e.target.dataset.name));if(p){p.name=e.target.value;save();renderRanking();if(state.finished)renderWinner();}}));
+ root.querySelectorAll('[data-entry]').forEach(x=>x.addEventListener('input',e=>{const p=state.players.find(v=>v.id===Number(e.target.dataset.entry));if(p){p.entry=e.target.value;save();}}));
+ root.querySelectorAll('[data-done]').forEach(x=>x.addEventListener('change',e=>{const id=Number(e.target.dataset.done);state.done=e.target.checked?[...state.done,id]:state.done.filter(v=>v!==id);save();}));
+ $('roundActions').classList.toggle('hidden',state.finished);$('undo').disabled=!state.history.length;
+ $('rankingCaption').textContent=state.finished?'Endstand':'Niedrigste Punktzahl vorne';
+ renderRanking();renderWinner();
 }
 function renderRanking(){
- const sorted=[...state.players].sort((a,b)=>a.total-b.total);
- document.getElementById("ranking").innerHTML=sorted.map((p,i)=>`<div class="rank"><span>${i===0?"👑":(i+1)+". "} ${esc(p.name)} <small style="color:#667085">· ${p.phase>10?"Fertig":"Phase "+p.phase}</small></span><strong>${p.total} Pkt.</strong></div>`).join("");
+ const sorted=[...state.players].sort((a,b)=>a.total-b.total||a.name.localeCompare(b.name,'de'));
+ $('ranking').innerHTML=sorted.map((p,i)=>`<div class="rank"><span class="rank-name">${state.finished&&state.winnerIds.includes(p.id)?'👑 ':''}${i+1}. <b>${esc(p.name)}</b> <small>· ${p.phase>10?'Phase 10 geschafft':'Phase '+p.phase}</small></span><strong>${p.total} Pkt.</strong></div>`).join('');
 }
-document.getElementById("add").onclick=()=>{if(state.players.length>=6)return;state.players.push({id:state.nextId++,name:"Spieler "+(state.players.length+1),phase:1,total:0,entry:""});save();render()};
-document.getElementById("finish").onclick=()=>{
- if(!confirm("Runde abschließen und eingegebene Punkte addieren?"))return;
- state.history.push(JSON.stringify({round:state.round,players:state.players,done:state.done,nextId:state.nextId}));
- state.players=state.players.map(p=>({...p,total:p.total+Math.max(0,Math.floor(Number(p.entry)||0)),phase:state.done.includes(p.id)?Math.min(11,p.phase+1):p.phase,entry:""}));
- state.done=[];state.round++;save();render();
-};
-document.getElementById("undo").onclick=()=>{
+function renderWinner(){
+ const panel=$('winnerPanel');
+ if(!state.finished||!state.winnerIds.length){panel.classList.add('hidden');panel.innerHTML='';return;}
+ const winners=state.players.filter(p=>state.winnerIds.includes(p.id));
+ const names=winners.map(p=>esc(p.name)).join(' & ');
+ const points=winners[0].total;
+ panel.classList.remove('hidden');
+ panel.innerHTML=`<div class="crown">👑</div><div class="winner-kicker">${winners.length>1?'GEMEINSAME SIEGER':'PHASE-10-SIEGER'}</div><div class="winner-name">${names}</div><div class="winner-points">${points} Punkte</div><p class="winner-note">${winners.length>1?'Gleichstand bei den Punkten – ihr gewinnt gemeinsam!':'Herzlichen Glückwunsch! Phase 10 ist geschafft.'}</p>`;
+}
+function finishRound(){
+ if(state.finished)return;
+ const invalid=state.players.find(p=>p.entry!==''&&(!Number.isInteger(Number(p.entry))||Number(p.entry)<0||Number(p.entry)>9999));
+ if(invalid){alert(`Bitte prüfe die Punkteingabe von ${invalid.name}. Erlaubt sind ganze Zahlen von 0 bis 9999.`);return;}
+ if(!confirm('Runde abschließen? Die eingetragenen Punkte werden addiert und geschaffte Phasen weitergezählt.'))return;
+ state.history.push({round:state.round,players:clone(state.players),done:[...state.done],finished:state.finished,winnerIds:[...state.winnerIds]});
+ const completedThisRound=new Set(state.done);
+ state.players=state.players.map(p=>({...p,total:p.total+(p.entry===''?0:Number(p.entry)),phase:completedThisRound.has(p.id)?Math.min(11,p.phase+1):p.phase,entry:''}));
+ const phase10Finishers=state.players.filter(p=>p.phase>10);
+ state.done=[];
+ if(phase10Finishers.length){
+  const lowest=Math.min(...phase10Finishers.map(p=>p.total));
+  state.winnerIds=phase10Finishers.filter(p=>p.total===lowest).map(p=>p.id);state.finished=true;
+ }else{state.round++;}
+ save();render();
+}
+function undoRound(){
  if(!state.history.length)return;
- const old=JSON.parse(state.history.pop());state.round=old.round;state.players=old.players;state.done=old.done;state.nextId=old.nextId;save();render();
-};
-document.getElementById("reset").onclick=()=>{
- if(!confirm("Wirklich ein neues Spiel starten? Der bisherige Spielstand wird gelöscht."))return;
- state=initial();save();render();
-};
-if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("./sw.js").catch(()=>{})}
-render();
+ const previous=state.history.pop();state.round=previous.round;state.players=previous.players;state.done=previous.done;state.finished=previous.finished;state.winnerIds=previous.winnerIds||[];save();render();
+}
+function startNewGame(){
+ if(!confirm('Ein neues Spiel einrichten? Der aktuelle Spielstand bleibt nicht in der laufenden Partie erhalten.'))return;
+ draftNames=Array(6).fill('');$('playerCount').value='4';state=null;
+ try{localStorage.removeItem('phase10-state-v2');localStorage.removeItem('phase10-state');}catch(e){}
+ showSetup();
+}
+$('playerCount').addEventListener('change',renderSetup);
+$('startGame').addEventListener('click',createGame);
+$('finish').addEventListener('click',finishRound);
+$('undo').addEventListener('click',undoRound);
+$('newGame').addEventListener('click',startNewGame);
+// Vorherige Version übernehmen, falls auf diesem Gerät bereits ein Spielstand gespeichert ist.
+try{
+ const saved=localStorage.getItem('phase10-state-v2')||localStorage.getItem('phase10-state');
+ if(saved){
+  const old=JSON.parse(saved);
+  if(old&&Array.isArray(old.players)&&old.players.length>=2){
+   state={round:old.round||1,nextId:old.nextId||Math.max(...old.players.map(p=>p.id))+1,players:old.players.map(p=>({...p,entry:p.entry??''})),done:old.done||[],history:(old.history||[]).map(h=>typeof h==='string'?JSON.parse(h):h),finished:!!old.finished,winnerIds:old.winnerIds||[]};
+   if(!state.finished&&state.players.some(p=>p.phase>10)){const f=state.players.filter(p=>p.phase>10);const low=Math.min(...f.map(p=>p.total));state.winnerIds=f.filter(p=>p.total===low).map(p=>p.id);state.finished=true;}
+   save();showGame();
+  }else showSetup();
+ }else showSetup();
+}catch(e){state=null;showSetup();}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 </script>
-</body></html>
+</body>
+</html>
