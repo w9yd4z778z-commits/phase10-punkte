@@ -232,6 +232,7 @@ input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 4px rgba(119,116,
 .avatar-button{position:relative;overflow:hidden;padding:0;border:2px solid rgba(255,255,255,.92);background:linear-gradient(145deg,#f7f6ff,#e2e0fa);color:#4b489a;box-shadow:0 3px 9px rgba(41,39,103,.13);display:grid;place-items:center;flex:0 0 auto;min-height:0}
 .player .avatar-button{width:38px;height:38px;border-radius:50%;font-size:18px}
 .avatar-button:active{filter:brightness(.96)}
+.avatar-initials{width:100%;height:100%;display:grid;place-items:center;border-radius:inherit;background:linear-gradient(145deg,#eeedff,#dcdafa);color:#4d4a9d;font-size:13px;font-weight:950;letter-spacing:-.4px;line-height:1;text-transform:uppercase;}
 .avatar-help{font-size:11px;color:#777b91;margin:2px 2px 0;line-height:1.45}
 @media(max-width:390px){.setup-player{padding:7px;gap:6px;min-height:68px}.setup-avatar-button{flex-basis:46px;min-width:46px}.setup-avatar-button .setup-avatar{width:39px;height:39px}.player .avatar-button{width:35px;height:35px}}
 </style>
@@ -357,7 +358,14 @@ function createAvatarFromCameraPhoto(file){
   reader.readAsDataURL(file);
  });
 }
-function photoMarkup(photo,fallback){return photo?'<img src="'+esc(photo)+'" alt="Comic-Avatar">':fallback;}
+function playerInitials(name){
+ const parts=String(name||'').trim().split(/\s+/).filter(Boolean);
+ if(!parts.length)return '?';
+ return parts.length===1?Array.from(parts[0]).slice(0,2).join('').toUpperCase():(Array.from(parts[0])[0]+Array.from(parts[parts.length-1])[0]).toUpperCase();
+}
+function photoMarkup(photo,name,fallback){
+ return photo?'<img src="'+esc(photo)+'" alt="Comic-Avatar">':'<span class="avatar-initials" aria-label="'+esc(name||'Spieler')+'">'+esc(playerInitials(name))+'</span>';
+}
 function save(){try{if(state)localStorage.setItem('phase10-state-v2',JSON.stringify(state));}catch(e){console.warn('Spielstand konnte nicht gespeichert werden.',e);}}
 function showSetup(){ $('setupScreen').classList.remove('hidden');$('gameScreen').classList.add('hidden');renderSetup();renderGameHistory(); }
 function showGame(){ $('setupScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');render();startTimerDisplay(); }
@@ -423,7 +431,7 @@ function renderSetup(){
  const root=$('setupNames');root.innerHTML='';
  for(let i=0;i<count;i++){
   const item=document.createElement('div');item.className='setup-player';
-  item.innerHTML='<button class="setup-avatar-button" type="button" data-setup-camera="'+i+'" aria-label="Comic-Avatar für Spieler '+(i+1)+' aufnehmen"><span class="setup-avatar">'+photoMarkup(draftAvatars[i],'📷')+'</span><small>'+(draftAvatars[i]?'Neu erstellen':'Comic')+'</small></button><input type="text" maxlength="24" autocomplete="off" placeholder="Name Spieler '+(i+1)+'" aria-label="Name Spieler '+(i+1)+'" value="'+esc(draftNames[i])+'" data-draft="'+i+'"><input class="avatar-file-input" type="file" accept="image/*" capture="user" data-setup-file="'+i+'" aria-label="Foto mit Frontkamera aufnehmen">';
+  item.innerHTML='<button class="setup-avatar-button" type="button" data-setup-camera="'+i+'" aria-label="Comic-Avatar für Spieler '+(i+1)+' aufnehmen"><span class="setup-avatar">'+photoMarkup(draftAvatars[i],draftNames[i],'')+'</span><small>'+(draftAvatars[i]?'Neu erstellen':'Comic')+'</small></button><input type="text" maxlength="24" autocomplete="off" placeholder="Name Spieler '+(i+1)+'" aria-label="Name Spieler '+(i+1)+'" value="'+esc(draftNames[i])+'" data-draft="'+i+'"><input class="avatar-file-input" type="file" accept="image/*" capture="user" data-setup-file="'+i+'" aria-label="Foto mit Frontkamera aufnehmen">';
   root.appendChild(item);
  }
  root.querySelectorAll('[data-draft]').forEach(input=>input.addEventListener('input',e=>{draftNames[Number(e.target.dataset.draft)]=e.target.value;updateMixerOptions();}));
@@ -452,7 +460,7 @@ function render(){
   const phaseLabel=completed?'🏁 Phase 10':('Phase '+p.phase+' von 10');const task=completed?'Alle 10 Phasen geschafft!':phaseTasks[p.phase-1];
   const pct=completed?100:(p.phase-1)*10;
   el.innerHTML=`
-   <div class="player-head"><button class="avatar avatar-button" type="button" data-player-camera="${p.id}" aria-label="Comic-Avatar aus Foto erstellen oder ändern">${photoMarkup(p.avatar,c.emoji)}</button><input class="avatar-file-input" type="file" accept="image/*" capture="user" data-player-avatar="${p.id}" aria-label="Selfie mit Frontkamera aufnehmen"><input class="player-name" type="text" maxlength="24" aria-label="Name von ${esc(p.name)}" value="${esc(p.name)}" data-name="${p.id}"><span class="phase-pill">${completed?'FERTIG':'P'+p.phase}</span></div>
+   <div class="player-head"><button class="avatar avatar-button" type="button" data-player-camera="${p.id}" aria-label="Comic-Avatar aus Foto erstellen oder ändern">${photoMarkup(p.avatar,p.name,c.emoji)}</button><input class="avatar-file-input" type="file" accept="image/*" capture="user" data-player-avatar="${p.id}" aria-label="Selfie mit Frontkamera aufnehmen"><input class="player-name" type="text" maxlength="24" aria-label="Name von ${esc(p.name)}" value="${esc(p.name)}" data-name="${p.id}"><span class="phase-pill">${completed?'FERTIG':'P'+p.phase}</span></div>
    <div class="phase-info"><span>${phaseLabel}</span><span>${completed?'10/10':p.phase+'/10'}</span></div>
    <div class="progress"><span style="width:${pct}%"></span></div>
    <div class="phase-task">${esc(task)}</div>
