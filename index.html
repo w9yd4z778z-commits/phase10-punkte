@@ -250,9 +250,9 @@ input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 4px rgba(119,116,
   <select id="playerCount">
    <option value="2">2 Spieler</option><option value="3">3 Spieler</option><option value="4" selected>4 Spieler</option><option value="5">5 Spieler</option><option value="6">6 Spieler</option>
   </select>
-  <div class="section-head"><h2 style="font-size:15px">✍️ Name und Selfie</h2><span>Foto optional</span></div>
+  <div class="section-head"><h2 style="font-size:15px">✍️ Name und Comic-Avatar</h2><span>Foto optional</span></div>
   <div class="setup-grid" id="setupNames"></div>
-  <p class="avatar-help">Tippe auf das Kamera-Symbol und nimm ein Selfie mit der Frontkamera auf. Das Foto wird direkt auf diesem Gerät verarbeitet und nur im lokalen App-Speicher abgelegt. Die App überträgt keine Fotos an Server.</p>
+  <p class="avatar-help">Nimm ein Foto mit der Frontkamera auf: Die App erstellt daraus direkt auf diesem Gerät einen Comic-Avatar mit möglichst großer Ähnlichkeit zum Gesicht. Das Originalfoto wird nicht hochgeladen; der Comic-Avatar bleibt ausschließlich im lokalen App-Speicher.</p>
   <div class="setup-select"><label class="count-label" for="firstMixer">WER MISCHT ZUERST?</label><select id="firstMixer"></select></div>
   <button class="primary full" id="startGame">🎲 Spiel starten</button>
  </section>
@@ -316,19 +316,48 @@ function createAvatarFromCameraPhoto(file){
      const side=Math.min(img.naturalWidth,img.naturalHeight);
      const sx=(img.naturalWidth-side)/2;
      const sy=Math.max(0,Math.min(img.naturalHeight-side,(img.naturalHeight-side)*.18));
-     const canvas=document.createElement('canvas');canvas.width=220;canvas.height=220;
-     const ctx=canvas.getContext('2d');
-     if(!ctx){reject(new Error('Die Bildbearbeitung wird auf diesem Gerät nicht unterstützt.'));return;}
-     ctx.drawImage(img,sx,sy,side,side,0,0,220,220);
-     resolve(canvas.toDataURL('image/jpeg',.76));
-    }catch(error){reject(new Error('Das Avatarbild konnte nicht erstellt werden.'));}
+     const size=256;
+     const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
+     const ctx=canvas.getContext('2d',{willReadFrequently:true});
+     if(!ctx){reject(new Error('Die lokale Bildbearbeitung wird auf diesem Gerät nicht unterstützt.'));return;}
+     ctx.filter='saturate(1.22) contrast(1.08) brightness(1.02) blur(0.55px)';
+     ctx.drawImage(img,sx,sy,side,side,0,0,size,size);
+     ctx.filter='none';
+     const frame=ctx.getImageData(0,0,size,size);
+     const px=frame.data;
+     const lum=new Float32Array(size*size);
+     for(let p=0,j=0;p<px.length;p+=4,j++)lum[j]=.299*px[p]+.587*px[p+1]+.114*px[p+2];
+     const clamp=v=>Math.max(0,Math.min(255,v));
+     for(let y=1;y<size-1;y++){
+      for(let x=1;x<size-1;x++){
+       const k=y*size+x,p=k*4;
+       const gx=-lum[k-size-1]+lum[k-size+1]-2*lum[k-1]+2*lum[k+1]-lum[k+size-1]+lum[k+size+1];
+       const gy=-lum[k-size-1]-2*lum[k-size]-lum[k-size+1]+lum[k+size-1]+2*lum[k+size]+lum[k+size+1];
+       const edge=Math.hypot(gx,gy)/4;
+       const originalLum=lum[k];
+       const posterLum=Math.round(originalLum/28)*28;
+       const tone=originalLum>8?posterLum/originalLum:0.72;
+       const shade=1-Math.min(.62,Math.max(0,(edge-25)/115)*.62);
+       const sat=.12;
+       const gray=originalLum;
+       for(let c=0;c<3;c++){
+        const color=px[p+c];
+        const vivid=gray+(color-gray)*(1+sat);
+        const cel=vivid*(.68+.32*tone);
+        px[p+c]=clamp(cel*shade);
+       }
+      }
+     }
+     ctx.putImageData(frame,0,0);
+     resolve(canvas.toDataURL('image/jpeg',.84));
+    }catch(error){reject(new Error('Der Comic-Avatar konnte auf diesem Gerät nicht erstellt werden.'));}
    };
    img.src=String(reader.result);
   };
   reader.readAsDataURL(file);
  });
 }
-function photoMarkup(photo,fallback){return photo?'<img src="'+esc(photo)+'" alt="Spielerfoto">':fallback;}
+function photoMarkup(photo,fallback){return photo?'<img src="'+esc(photo)+'" alt="Comic-Avatar">':fallback;}
 function save(){try{if(state)localStorage.setItem('phase10-state-v2',JSON.stringify(state));}catch(e){console.warn('Spielstand konnte nicht gespeichert werden.',e);}}
 function showSetup(){ $('setupScreen').classList.remove('hidden');$('gameScreen').classList.add('hidden');renderSetup();renderGameHistory(); }
 function showGame(){ $('setupScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');render();startTimerDisplay(); }
@@ -394,7 +423,7 @@ function renderSetup(){
  const root=$('setupNames');root.innerHTML='';
  for(let i=0;i<count;i++){
   const item=document.createElement('div');item.className='setup-player';
-  item.innerHTML='<button class="setup-avatar-button" type="button" data-setup-camera="'+i+'" aria-label="Selfie für Spieler '+(i+1)+' aufnehmen"><span class="setup-avatar">'+photoMarkup(draftAvatars[i],'📷')+'</span><small>'+(draftAvatars[i]?'Neu aufnehmen':'Selfie')+'</small></button><input type="text" maxlength="24" autocomplete="off" placeholder="Name Spieler '+(i+1)+'" aria-label="Name Spieler '+(i+1)+'" value="'+esc(draftNames[i])+'" data-draft="'+i+'"><input class="avatar-file-input" type="file" accept="image/*" capture="user" data-setup-file="'+i+'" aria-label="Selfie mit Frontkamera aufnehmen">';
+  item.innerHTML='<button class="setup-avatar-button" type="button" data-setup-camera="'+i+'" aria-label="Comic-Avatar für Spieler '+(i+1)+' aufnehmen"><span class="setup-avatar">'+photoMarkup(draftAvatars[i],'📷')+'</span><small>'+(draftAvatars[i]?'Neu erstellen':'Comic')+'</small></button><input type="text" maxlength="24" autocomplete="off" placeholder="Name Spieler '+(i+1)+'" aria-label="Name Spieler '+(i+1)+'" value="'+esc(draftNames[i])+'" data-draft="'+i+'"><input class="avatar-file-input" type="file" accept="image/*" capture="user" data-setup-file="'+i+'" aria-label="Foto mit Frontkamera aufnehmen">';
   root.appendChild(item);
  }
  root.querySelectorAll('[data-draft]').forEach(input=>input.addEventListener('input',e=>{draftNames[Number(e.target.dataset.draft)]=e.target.value;updateMixerOptions();}));
@@ -423,7 +452,7 @@ function render(){
   const phaseLabel=completed?'🏁 Phase 10':('Phase '+p.phase+' von 10');const task=completed?'Alle 10 Phasen geschafft!':phaseTasks[p.phase-1];
   const pct=completed?100:(p.phase-1)*10;
   el.innerHTML=`
-   <div class="player-head"><button class="avatar avatar-button" type="button" data-player-camera="${p.id}" aria-label="Selfie aufnehmen oder ändern">${photoMarkup(p.avatar,c.emoji)}</button><input class="avatar-file-input" type="file" accept="image/*" capture="user" data-player-avatar="${p.id}" aria-label="Selfie mit Frontkamera aufnehmen"><input class="player-name" type="text" maxlength="24" aria-label="Name von ${esc(p.name)}" value="${esc(p.name)}" data-name="${p.id}"><span class="phase-pill">${completed?'FERTIG':'P'+p.phase}</span></div>
+   <div class="player-head"><button class="avatar avatar-button" type="button" data-player-camera="${p.id}" aria-label="Comic-Avatar aus Foto erstellen oder ändern">${photoMarkup(p.avatar,c.emoji)}</button><input class="avatar-file-input" type="file" accept="image/*" capture="user" data-player-avatar="${p.id}" aria-label="Selfie mit Frontkamera aufnehmen"><input class="player-name" type="text" maxlength="24" aria-label="Name von ${esc(p.name)}" value="${esc(p.name)}" data-name="${p.id}"><span class="phase-pill">${completed?'FERTIG':'P'+p.phase}</span></div>
    <div class="phase-info"><span>${phaseLabel}</span><span>${completed?'10/10':p.phase+'/10'}</span></div>
    <div class="progress"><span style="width:${pct}%"></span></div>
    <div class="phase-task">${esc(task)}</div>
