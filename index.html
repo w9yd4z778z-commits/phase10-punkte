@@ -75,6 +75,34 @@ input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 3px #7774ed20}
 .meta-card span{font-size:12px;color:#565b75;font-weight:700}
 .phase-task{font-size:11px;line-height:1.35;color:#3e4261;background:#ffffffa8;border-radius:10px;padding:7px 8px;margin:0 0 9px;min-height:42px}
 .setup-select{margin:12px 0 4px}
+
+
+/* Phase 10 – visuelle Überarbeitung */
+body{background:radial-gradient(ellipse at 12% 0%,#e6e5ff 0,transparent 42%),radial-gradient(ellipse at 100% 30%,#e4f7f1 0,transparent 34%),#f5f6fc}
+.hero{border-radius:28px;padding:22px;box-shadow:0 16px 38px #2927662b}
+.panel,.board,.meta-card{box-shadow:0 8px 24px #25264f0c;border-color:#e8e9f4}
+.panel{border-radius:24px;padding:19px}
+button{min-height:46px}
+.player{border-radius:21px;padding:14px;box-shadow:0 7px 20px #25264f10}
+.game-meta .meta-card{border-radius:18px;padding:14px}
+.history-wrap{margin:14px 0}
+.history-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid #e8e9f4;border-radius:17px;padding:15px 16px;box-shadow:0 6px 18px #25264f0a}
+.history-toggle span{display:block}
+.history-toggle small{display:block;color:var(--muted);font-size:11px;font-weight:650;margin-top:3px}
+.history-count{background:#eeedff;color:#4e4bc1;border-radius:30px;padding:5px 9px;font-size:12px;font-weight:850}
+.history-list{display:grid;gap:10px;margin-top:10px}
+.history-game{background:#fff;border:1px solid #e9eaf3;border-radius:17px;padding:13px 14px;box-shadow:0 4px 14px #25264f08}
+.history-game-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.history-date{font-size:11px;color:var(--muted);font-weight:700}
+.history-winner{font-size:15px;font-weight:900;color:#4b3b13;margin:5px 0}
+.history-details{font-size:12px;color:#656a80;line-height:1.55}
+.history-scores{border-top:1px solid #eff0f6;margin-top:9px;padding-top:8px;display:grid;gap:5px}
+.history-score{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.history-score strong{font-variant-numeric:tabular-nums}
+.history-empty{background:#fff;border:1px dashed #d9dced;border-radius:16px;padding:18px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
+.history-clear{margin-top:10px;width:100%;background:#f3f3f9;color:#626780;font-size:12px}
+@media(max-width:370px){.hero{border-radius:22px}.panel{padding:15px}.player{padding:10px}}
+
 </style>
 </head>
 <body>
@@ -99,6 +127,7 @@ input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 3px #7774ed20}
  <p class="note">Für 2 bis 6 Spieler · Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
  <section class="panel" style="margin-top:14px"><h2>⏱️ Spielzeit</h2><p class="intro">Die Stoppuhr startet automatisch, sobald du auf „Spiel starten“ tippst.</p><div class="meta-card"><strong>00:00:00</strong><span>Bereit zum Start</span></div></section>
  <section class="panel" style="margin-top:14px"><h2>📋 Die 10 Phasen</h2><ol class="phase-list" style="padding-left:24px;line-height:1.9;margin-bottom:0"><li>2 Drillinge</li><li>1 Drilling + 1 Viererfolge</li><li>1 Vierling + 1 Viererfolge</li><li>1 Siebenerfolge</li><li>1 Achterfolge</li><li>1 Neunerfolge</li><li>2 Vierlinge</li><li>7 Karten einer Farbe</li><li>1 Fünfling + 1 Zwilling</li><li>1 Fünfling + 1 Drilling</li></ol></section>
+ <section class="history-wrap"><button class="history-toggle" id="historyToggle" type="button"><span><b>🏆 Vergangene Partien</b><small>Ergebnisse und Spielzeiten ansehen</small></span><span class="history-count" id="historyCount">0</span></button><div id="historyContent" class="hidden"><div id="historyList" class="history-list"></div><button id="clearHistory" class="history-clear hidden" type="button">Spielhistorie löschen</button></div></section>
 </section>
 
 <section id="gameScreen" class="hidden">
@@ -141,7 +170,7 @@ const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function clone(x){return JSON.parse(JSON.stringify(x));}
 function save(){try{if(state)localStorage.setItem('phase10-state-v2',JSON.stringify(state));}catch(e){console.warn('Spielstand konnte nicht gespeichert werden.',e);}}
-function showSetup(){ $('setupScreen').classList.remove('hidden');$('gameScreen').classList.add('hidden');renderSetup(); }
+function showSetup(){ $('setupScreen').classList.remove('hidden');$('gameScreen').classList.add('hidden');renderSetup();renderGameHistory(); }
 function showGame(){ $('setupScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');render();startTimerDisplay(); }
 function updateMixerOptions(){
  const sel=$('firstMixer');if(!sel)return;
@@ -163,6 +192,43 @@ function updateTimer(){
  $('gameTimer').textContent=formatDuration(elapsed);
 }
 function startTimerDisplay(){if(timerHandle)clearInterval(timerHandle);updateTimer();timerHandle=setInterval(updateTimer,1000);}
+
+function readGameHistory(){
+ try{const data=JSON.parse(localStorage.getItem('phase10-game-history-v1')||'[]');return Array.isArray(data)?data:[];}catch(e){return [];}
+}
+function saveCompletedGame(){
+ if(!state||!state.finished||state.historySaved)return;
+ const elapsed=(state.elapsedBeforeStart||0)+Math.max(0,(state.finishedAt||Date.now())-(state.startedAt||Date.now()));
+ const record={
+  id:String(state.startedAt||Date.now()),
+  date:state.finishedAt||Date.now(),
+  duration:elapsed,
+  rounds:state.round,
+  players:state.players.map(p=>({id:p.id,name:p.name,phase:p.phase,total:p.total})),
+  winnerIds:[...(state.winnerIds||[])]
+ };
+ try{
+  const records=readGameHistory();
+  if(!records.some(x=>x.id===record.id)){records.unshift(record);localStorage.setItem('phase10-game-history-v1',JSON.stringify(records.slice(0,50)));}
+  state.historySaved=true;save();
+ }catch(e){console.warn('Spielhistorie konnte nicht gespeichert werden.',e);}
+}
+function renderGameHistory(){
+ const list=$('historyList'),count=$('historyCount'),clear=$('clearHistory');
+ if(!list||!count||!clear)return;
+ const records=readGameHistory();
+ count.textContent=String(records.length);
+ clear.classList.toggle('hidden',records.length===0);
+ if(!records.length){list.innerHTML='<div class="history-empty">Noch keine abgeschlossenen Partien.<br>Nach deinem ersten fertigen Spiel erscheint hier das Ergebnis.</div>';return;}
+ list.innerHTML=records.map((g,index)=>{
+  const winners=(g.players||[]).filter(p=>(g.winnerIds||[]).includes(p.id));
+  const winnerText=winners.length?winners.map(p=>esc(p.name)).join(' & '):'Kein Sieger gespeichert';
+  const date=new Date(g.date||Date.now()).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'});
+  const scores=[...(g.players||[])].sort((a,b)=>a.total-b.total).map(p=>'<div class="history-score"><span>'+(g.winnerIds||[]).includes(p.id)?'👑 ':'')+esc(p.name)+'</span><strong>'+Number(p.total||0)+' Punkte</strong></div>').join('');
+  return '<article class="history-game"><div class="history-game-head"><span class="history-date">'+date+'</span><span class="history-count">Partie '+(records.length-index)+'</span></div><div class="history-winner">🏆 '+winnerText+'</div><div class="history-details">'+(g.players||[]).length+' Spieler · '+Number(g.rounds||0)+' Runden · '+formatDuration(Number(g.duration||0))+'</div><div class="history-scores">'+scores+'</div></article>';
+ }).join('');
+}
+
 function renderSetup(){
  const count=Number($('playerCount').value)||4;
  const root=$('setupNames');root.innerHTML='';
@@ -236,7 +302,7 @@ function finishRound(){
   const lowest=Math.min(...phase10Finishers.map(p=>p.total));
   state.winnerIds=phase10Finishers.filter(p=>p.total===lowest).map(p=>p.id);state.finished=true;
  }else{state.round++;const idx=state.players.findIndex(p=>p.id===state.mixerId);state.mixerId=state.players[(idx+1)%state.players.length].id;}
- if(state.finished)state.finishedAt=Date.now();
+ if(state.finished){state.finishedAt=Date.now();saveCompletedGame();}
  save();render();
 }
 function undoRound(){
@@ -255,6 +321,8 @@ $('startGame').addEventListener('click',createGame);
 $('finish').addEventListener('click',finishRound);
 $('undo').addEventListener('click',undoRound);
 $('newGame').addEventListener('click',startNewGame);
+$('historyToggle').addEventListener('click',()=>{$('historyContent').classList.toggle('hidden');});
+$('clearHistory').addEventListener('click',()=>{if(confirm('Möchtest du wirklich alle gespeicherten Partien löschen?')){localStorage.removeItem('phase10-game-history-v1');renderGameHistory();}});
 // Vorherige Version übernehmen, falls auf diesem Gerät bereits ein Spielstand gespeichert ist.
 try{
  const saved=localStorage.getItem('phase10-state-v2')||localStorage.getItem('phase10-state');
@@ -263,7 +331,7 @@ try{
   if(old&&Array.isArray(old.players)&&old.players.length>=2){
    state={round:old.round||1,nextId:old.nextId||Math.max(...old.players.map(p=>p.id))+1,players:old.players.map(p=>({...p,entry:p.entry??''})),done:old.done||[],history:(old.history||[]).map(h=>typeof h==='string'?JSON.parse(h):h),finished:!!old.finished,winnerIds:old.winnerIds||[],firstMixerId:old.firstMixerId||old.players[0].id,mixerId:old.mixerId||old.firstMixerId||old.players[0].id,startedAt:old.startedAt||Date.now(),finishedAt:old.finishedAt||(old.finished?Date.now():null),elapsedBeforeStart:old.elapsedBeforeStart||0};
    if(!state.finished&&state.players.some(p=>p.phase>10)){const f=state.players.filter(p=>p.phase>10);const low=Math.min(...f.map(p=>p.total));state.winnerIds=f.filter(p=>p.total===low).map(p=>p.id);state.finished=true;state.finishedAt=Date.now();}
-   save();showGame();
+   save();if(state.finished)saveCompletedGame();showGame();
   }else showSetup();
  }else showSetup();
 }catch(e){state=null;showSetup();}
