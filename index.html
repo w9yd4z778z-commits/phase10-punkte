@@ -221,6 +221,18 @@ input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 4px rgba(119,116,
  .crown-wrap{opacity:1;transform:none}
 }
 
+.setup-player{display:flex;align-items:center;gap:8px;padding:8px 9px;min-height:72px}
+.setup-avatar-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:0 0 52px;min-width:52px;padding:0;background:transparent;box-shadow:none;border:0;color:#625de0;min-height:0}
+.setup-avatar-button .setup-avatar{width:43px;height:43px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,#eeedff,#dcdafa);border:2px solid #fff;box-shadow:0 2px 8px rgba(48,45,115,.14);font-size:20px}
+.setup-avatar-button small{font-size:9px;line-height:1;font-weight:850;color:#6865bf}
+.setup-avatar img,.avatar-button img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 35%;border-radius:inherit}
+.setup-player input[type=text]{min-width:0;flex:1}
+.avatar-file-input{display:none!important}
+.avatar-button{position:relative;overflow:hidden;padding:0;border:2px solid rgba(255,255,255,.92);background:linear-gradient(145deg,#f7f6ff,#e2e0fa);color:#4b489a;box-shadow:0 3px 9px rgba(41,39,103,.13);display:grid;place-items:center;flex:0 0 auto;min-height:0}
+.player .avatar-button{width:38px;height:38px;border-radius:50%;font-size:18px}
+.avatar-button:active{filter:brightness(.96)}
+.avatar-help{font-size:11px;color:#777b91;margin:2px 2px 0;line-height:1.45}
+@media(max-width:390px){.setup-player{padding:7px;gap:6px;min-height:68px}.setup-avatar-button{flex-basis:46px;min-width:46px}.setup-avatar-button .setup-avatar{width:39px;height:39px}.player .avatar-button{width:35px;height:35px}}
 </style>
 </head>
 <body>
@@ -237,8 +249,9 @@ input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 4px rgba(119,116,
   <select id="playerCount">
    <option value="2">2 Spieler</option><option value="3">3 Spieler</option><option value="4" selected>4 Spieler</option><option value="5">5 Spieler</option><option value="6">6 Spieler</option>
   </select>
-  <div class="section-head"><h2 style="font-size:15px">✍️ Spielernamen</h2><span>Jeder trägt sich selbst ein</span></div>
+  <div class="section-head"><h2 style="font-size:15px">✍️ Name und Selfie</h2><span>Foto optional</span></div>
   <div class="setup-grid" id="setupNames"></div>
+  <p class="avatar-help">Tippe auf das Kamera-Symbol und nimm ein Selfie mit der Frontkamera auf. Das Foto wird rund zugeschnitten und nur auf diesem Gerät gespeichert.</p>
   <div class="setup-select"><label class="count-label" for="firstMixer">WER MISCHT ZUERST?</label><select id="firstMixer"></select></div>
   <button class="primary full" id="startGame">🎲 Spiel starten</button>
  </section>
@@ -281,12 +294,40 @@ const colors=[
  {bg:'#ffe1e5',emoji:'🔴'},{bg:'#ede2ff',emoji:'🟣'},{bg:'#ffe8d6',emoji:'🟠'}
 ];
 let draftNames=['','','','','',''];
+let draftAvatars=Array(6).fill('');
 let state=null;
 const phaseTasks=['2 Drillinge','1 Drilling + 1 Viererfolge','1 Vierling + 1 Viererfolge','1 Siebenerfolge','1 Achterfolge','1 Neunerfolge','2 Vierlinge','7 Karten einer Farbe','1 Fünfling + 1 Zwilling','1 Fünfling + 1 Drilling'];
 let timerHandle=null;
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function clone(x){return JSON.parse(JSON.stringify(x));}
+function createAvatarFromCameraPhoto(file){
+ return new Promise((resolve,reject)=>{
+  if(!file||!file.type||!file.type.startsWith('image/')){reject(new Error('Es wurde kein gültiges Foto aufgenommen.'));return;}
+  if(file.size>15*1024*1024){reject(new Error('Das Foto ist größer als 15 MB. Bitte nimm ein kleineres Foto auf.'));return;}
+  const reader=new FileReader();
+  reader.onerror=()=>reject(new Error('Das Kamerafoto konnte nicht gelesen werden.'));
+  reader.onload=()=>{
+   const img=new Image();
+   img.onerror=()=>reject(new Error('Das aufgenommene Foto konnte nicht geöffnet werden.'));
+   img.onload=()=>{
+    try{
+     const side=Math.min(img.naturalWidth,img.naturalHeight);
+     const sx=(img.naturalWidth-side)/2;
+     const sy=Math.max(0,Math.min(img.naturalHeight-side,(img.naturalHeight-side)*.18));
+     const canvas=document.createElement('canvas');canvas.width=220;canvas.height=220;
+     const ctx=canvas.getContext('2d');
+     if(!ctx){reject(new Error('Die Bildbearbeitung wird auf diesem Gerät nicht unterstützt.'));return;}
+     ctx.drawImage(img,sx,sy,side,side,0,0,220,220);
+     resolve(canvas.toDataURL('image/jpeg',.76));
+    }catch(error){reject(new Error('Das Avatarbild konnte nicht erstellt werden.'));}
+   };
+   img.src=String(reader.result);
+  };
+  reader.readAsDataURL(file);
+ });
+}
+function photoMarkup(photo,fallback){return photo?'<img src="'+esc(photo)+'" alt="Spielerfoto">':fallback;}
 function save(){try{if(state)localStorage.setItem('phase10-state-v2',JSON.stringify(state));}catch(e){console.warn('Spielstand konnte nicht gespeichert werden.',e);}}
 function showSetup(){ $('setupScreen').classList.remove('hidden');$('gameScreen').classList.add('hidden');renderSetup();renderGameHistory(); }
 function showGame(){ $('setupScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');render();startTimerDisplay(); }
@@ -351,16 +392,22 @@ function renderSetup(){
  const count=Number($('playerCount').value)||4;
  const root=$('setupNames');root.innerHTML='';
  for(let i=0;i<count;i++){
-  const item=document.createElement('label');item.className='setup-player';
-  item.innerHTML=`<span class="setup-avatar" style="background:${colors[i].bg}">${colors[i].emoji}</span><input type="text" maxlength="24" autocomplete="off" placeholder="Name Spieler ${i+1}" aria-label="Name Spieler ${i+1}" value="${esc(draftNames[i])}" data-draft="${i}">`;
+  const item=document.createElement('div');item.className='setup-player';
+  item.innerHTML='<button class="setup-avatar-button" type="button" data-setup-camera="'+i+'" aria-label="Selfie für Spieler '+(i+1)+' aufnehmen"><span class="setup-avatar">'+photoMarkup(draftAvatars[i],'📷')+'</span><small>'+(draftAvatars[i]?'Neu aufnehmen':'Selfie')+'</small></button><input type="text" maxlength="24" autocomplete="off" placeholder="Name Spieler '+(i+1)+'" aria-label="Name Spieler '+(i+1)+'" value="'+esc(draftNames[i])+'" data-draft="'+i+'"><input class="avatar-file-input" type="file" accept="image/*" capture="user" data-setup-file="'+i+'" aria-label="Selfie mit Frontkamera aufnehmen">';
   root.appendChild(item);
  }
  root.querySelectorAll('[data-draft]').forEach(input=>input.addEventListener('input',e=>{draftNames[Number(e.target.dataset.draft)]=e.target.value;updateMixerOptions();}));
+ root.querySelectorAll('[data-setup-camera]').forEach(button=>button.addEventListener('click',()=>{const file=root.querySelector('[data-setup-file="'+button.dataset.setupCamera+'"]');if(file)file.click();}));
+ root.querySelectorAll('[data-setup-file]').forEach(input=>input.addEventListener('change',async e=>{
+  const idx=Number(e.target.dataset.setupFile);const file=e.target.files&&e.target.files[0];if(!file)return;
+  try{draftAvatars[idx]=await createAvatarFromCameraPhoto(file);renderSetup();}
+  catch(error){alert(error.message||'Das Selfie konnte nicht übernommen werden.');}
+ }));
  updateMixerOptions();
 }
 function createGame(){
  const count=Number($('playerCount').value)||4;
- const players=Array.from({length:count},(_,i)=>({id:i+1,name:draftNames[i].trim()||('Spieler '+(i+1)),phase:1,total:0,entry:''}));
+ const players=Array.from({length:count},(_,i)=>({id:i+1,name:draftNames[i].trim()||('Spieler '+(i+1)),phase:1,total:0,entry:'',avatar:draftAvatars[i]||''}));
  const firstMixerId=Number($('firstMixer').value)||players[0].id;
  state={round:1,nextId:count+1,players,done:[],history:[],finished:false,winnerIds:[],firstMixerId,mixerId:firstMixerId,startedAt:Date.now(),finishedAt:null,elapsedBeforeStart:0};
  save();showGame();
@@ -375,7 +422,7 @@ function render(){
   const phaseLabel=completed?'🏁 Phase 10':('Phase '+p.phase+' von 10');const task=completed?'Alle 10 Phasen geschafft!':phaseTasks[p.phase-1];
   const pct=completed?100:(p.phase-1)*10;
   el.innerHTML=`
-   <div class="player-head"><div class="avatar">${c.emoji}</div><input class="player-name" type="text" maxlength="24" aria-label="Name von ${esc(p.name)}" value="${esc(p.name)}" data-name="${p.id}"><span class="phase-pill">${completed?'FERTIG':'P'+p.phase}</span></div>
+   <div class="player-head"><button class="avatar avatar-button" type="button" data-player-camera="${p.id}" aria-label="Selfie aufnehmen oder ändern">${photoMarkup(p.avatar,c.emoji)}</button><input class="avatar-file-input" type="file" accept="image/*" capture="user" data-player-avatar="${p.id}" aria-label="Selfie mit Frontkamera aufnehmen"><input class="player-name" type="text" maxlength="24" aria-label="Name von ${esc(p.name)}" value="${esc(p.name)}" data-name="${p.id}"><span class="phase-pill">${completed?'FERTIG':'P'+p.phase}</span></div>
    <div class="phase-info"><span>${phaseLabel}</span><span>${completed?'10/10':p.phase+'/10'}</span></div>
    <div class="progress"><span style="width:${pct}%"></span></div>
    <div class="phase-task">${esc(task)}</div>
@@ -385,6 +432,8 @@ function render(){
    <label class="check"><input type="checkbox" data-done="${p.id}" ${state.done.includes(p.id)?'checked':''} ${completed||state.finished?'disabled':''}> Phase geschafft</label>`;
   root.appendChild(el);
  });
+ root.querySelectorAll('[data-player-camera]').forEach(button=>button.addEventListener('click',()=>{const file=root.querySelector('[data-player-avatar="'+button.dataset.playerCamera+'"]');if(file)file.click();}));
+ root.querySelectorAll('[data-player-avatar]').forEach(input=>input.addEventListener('change',async e=>{const player=state.players.find(p=>p.id===Number(e.target.dataset.playerAvatar));const file=e.target.files&&e.target.files[0];if(!player||!file)return;try{player.avatar=await createAvatarFromCameraPhoto(file);save();render();}catch(error){alert(error.message||'Das Selfie konnte nicht übernommen werden.');}}));
  root.querySelectorAll('[data-name]').forEach(x=>x.addEventListener('input',e=>{const p=state.players.find(v=>v.id===Number(e.target.dataset.name));if(p){p.name=e.target.value;save();renderRanking();if(state.finished)renderWinner();}}));
  root.querySelectorAll('[data-entry]').forEach(x=>x.addEventListener('input',e=>{const p=state.players.find(v=>v.id===Number(e.target.dataset.entry));if(p){p.entry=e.target.value;save();}}));
  root.querySelectorAll('[data-done]').forEach(x=>x.addEventListener('change',e=>{const id=Number(e.target.dataset.done);state.done=e.target.checked?[...state.done,id]:state.done.filter(v=>v!==id);save();}));
@@ -467,7 +516,7 @@ function undoRound(){
 }
 function startNewGame(){
  if(!confirm('Ein neues Spiel einrichten? Der aktuelle Spielstand bleibt nicht in der laufenden Partie erhalten.'))return;
- draftNames=Array(6).fill('');$('playerCount').value='4';state=null;if(timerHandle){clearInterval(timerHandle);timerHandle=null;}
+ draftNames=Array(6).fill('');draftAvatars=Array(6).fill('');$('playerCount').value='4';state=null;if(timerHandle){clearInterval(timerHandle);timerHandle=null;}
  try{localStorage.removeItem('phase10-state-v2');localStorage.removeItem('phase10-state');}catch(e){}
  showSetup();
 }
