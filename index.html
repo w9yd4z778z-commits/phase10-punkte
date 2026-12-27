@@ -79,8 +79,6 @@ input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 3px #7774ed20}
 .mixer-card strong{font-size:clamp(20px,5vw,26px);color:#fff;line-height:1.15;overflow-wrap:anywhere;position:relative;z-index:1}
 .timer-card strong{font-size:clamp(19px,4.6vw,23px)}
 .phase-task{font-size:14px;line-height:1.35;color:#49370b;background:linear-gradient(135deg,#fff8dc,#ffefb5);border:1.5px solid #edc85f;border-left:6px solid #d69a12;border-radius:13px;padding:10px 11px;margin:0 0 10px;min-height:60px;box-shadow:0 4px 10px #a67c1812}
-.phase-task-label{font-size:9px;line-height:1.2;font-weight:950;letter-spacing:1px;color:#966400;margin-bottom:5px}
-.phase-task-text{font-size:14px;font-weight:900;color:#4a3606}
 .setup-select{margin:12px 0 4px}
 
 
@@ -109,6 +107,59 @@ button{min-height:46px}
 .history-empty{background:#fff;border:1px dashed #d9dced;border-radius:16px;padding:18px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
 .history-clear{margin-top:10px;width:100%;background:#f3f3f9;color:#626780;font-size:12px}
 @media(max-width:370px){.hero{border-radius:22px}.panel{padding:15px}.player{padding:10px}}
+
+
+/* Modernes, aufgeräumtes Phase-10-Design */
+:root{--ink:#242449;--muted:#71758e;--bg:#f4f5fb;--card:#fff;--line:#e6e8f2;--purple:#625de0;--green:#15976a;--gold:#ffbf3f}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(116,108,239,.16),transparent 37%),radial-gradient(ellipse at 100% 20%,rgba(76,190,158,.12),transparent 32%),linear-gradient(180deg,#f7f7fd 0%,#f0f2f9 100%);color:#242449}
+.hero{background:radial-gradient(circle at 88% 8%,rgba(160,153,255,.32),transparent 31%),linear-gradient(132deg,#22214d 0%,#353477 52%,#5c56c9 100%);border:1px solid rgba(255,255,255,.13);border-radius:30px;padding:23px;box-shadow:0 17px 38px rgba(39,37,105,.22)}
+.hero:after{font-size:104px;right:16px;bottom:-22px;opacity:.10}
+h1{font-size:31px;letter-spacing:.6px}
+.kicker{letter-spacing:1.55px}
+.round-tag{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.16);backdrop-filter:blur(8px)}
+.stats{gap:9px}
+.stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.17);border-radius:16px;padding:10px 12px}
+.panel,.board{background:rgba(255,255,255,.94);border:1px solid rgba(224,226,240,.9);border-radius:24px;box-shadow:0 10px 28px rgba(39,42,90,.075)}
+.panel{padding:20px}
+.panel h2,.section-head h2{color:#292951}
+select{border:1.5px solid #e0e2f0;background:#f8f8fd;border-radius:15px;transition:border-color .18s,box-shadow .18s}
+select:focus{border-color:#7771e8;box-shadow:0 0 0 4px rgba(98,93,224,.13)}
+.setup-player{border:1px solid #e9eaf4;background:linear-gradient(145deg,#fff,#f8f8fd);border-radius:16px;padding:9px 11px}
+.setup-avatar{border-radius:12px;background:rgba(255,255,255,.8);box-shadow:0 2px 6px rgba(35,35,80,.08)}
+button{border-radius:15px;min-height:47px;box-shadow:0 4px 11px rgba(37,39,86,.07);transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:active{transform:translateY(1px) scale(.99)}
+.primary{background:linear-gradient(135deg,#5b57d5,#7772ed);box-shadow:0 8px 18px rgba(91,87,213,.25)}
+.green{background:linear-gradient(135deg,#10885f,#22b985);box-shadow:0 8px 18px rgba(21,151,106,.2)}
+.secondary{background:linear-gradient(135deg,#f0f0fb,#e8e9f8);color:#35366d}
+.players-grid{gap:12px}
+.player{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;box-shadow:0 8px 22px rgba(37,39,86,.09),inset 0 1px 0 rgba(255,255,255,.75);background-image:linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,0) 65%)}
+.player:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#7771e8,#a39ff5)}
+.player-head{gap:9px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.72);margin-bottom:10px}
+.avatar{width:36px;height:36px;border-radius:13px;box-shadow:0 3px 8px rgba(40,42,90,.08)}
+.player-name{font-size:14px;color:#242449}
+.phase-pill{background:rgba(255,255,255,.9);border:1px solid rgba(68,67,125,.09);padding:6px 9px}
+.phase-info{color:#39395f;font-size:11px}
+.progress{height:8px;background:rgba(255,255,255,.8);border:1px solid rgba(70,70,130,.05);margin-bottom:9px}
+.progress>span{background:linear-gradient(90deg,#615cda,#928cf2)}
+.phase-task{font-size:14px;line-height:1.4;font-weight:850;color:#39366f;background:linear-gradient(135deg,#fff 0%,#f2f1ff 100%);border:1px solid #dfddfb;border-left:5px solid #6c66df;border-radius:14px;padding:11px 12px;margin:0 0 11px;min-height:0;box-shadow:0 4px 11px rgba(77,72,168,.07)}
+.scorebox{background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.95);border-radius:14px;padding:9px 11px;box-shadow:0 3px 9px rgba(38,39,83,.045)}
+.scorebox small{letter-spacing:.7px;color:#72758d}
+.scorebox strong{font-size:26px;color:#22234a}
+.field-label{color:#555875;letter-spacing:.45px}
+input[type=number]{border:1.5px solid #e6e7f1;border-radius:13px;background:rgba(255,255,255,.96)}
+input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 4px rgba(119,116,237,.14)}
+.check{font-size:12px;color:#383a5b}
+.board{padding:16px}
+.rank{padding:12px 4px}
+.winner-panel{border-radius:24px;box-shadow:0 12px 28px rgba(194,138,27,.14)}
+.game-meta .meta-card{border-radius:19px}
+.mixer-card{box-shadow:0 12px 26px rgba(64,61,168,.28)}
+.history-toggle{border-radius:19px;padding:16px 17px}
+.history-game{border-radius:19px;box-shadow:0 7px 18px rgba(37,39,86,.065)}
+.note{color:#777b91}
+:focus-visible{outline:3px solid rgba(100,94,222,.55);outline-offset:3px}
+@media(max-width:390px){.hero{padding:19px;border-radius:25px}.panel{padding:16px}.players-grid{gap:9px}.player{padding:11px;border-radius:19px}.phase-task{font-size:12px;padding:9px 10px}.scorebox strong{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
 </style>
 </head>
@@ -267,7 +318,7 @@ function render(){
    <div class="player-head"><div class="avatar">${c.emoji}</div><input class="player-name" type="text" maxlength="24" aria-label="Name von ${esc(p.name)}" value="${esc(p.name)}" data-name="${p.id}"><span class="phase-pill">${completed?'FERTIG':'P'+p.phase}</span></div>
    <div class="phase-info"><span>${phaseLabel}</span><span>${completed?'10/10':p.phase+'/10'}</span></div>
    <div class="progress"><span style="width:${pct}%"></span></div>
-   <div class="phase-task"><div class="phase-task-label">AKTUELLE PHASENAUFGABE · PHASE ${completed?10:p.phase}</div><div class="phase-task-text">${esc(task)}</div></div>
+   <div class="phase-task">${esc(task)}</div>
    <div class="scorebox"><small>GESAMTPUNKTE</small><strong>${p.total}</strong></div>
    <label class="field-label" for="entry-${p.id}">PUNKTE DIESER RUNDE</label>
    <input id="entry-${p.id}" type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="0" value="${esc(p.entry)}" data-entry="${p.id}" ${state.finished?'disabled':''}>
