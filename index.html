@@ -224,7 +224,7 @@ function renderGameHistory(){
   const winners=(g.players||[]).filter(p=>(g.winnerIds||[]).includes(p.id));
   const winnerText=winners.length?winners.map(p=>esc(p.name)).join(' & '):'Kein Sieger gespeichert';
   const date=new Date(g.date||Date.now()).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'});
-  const scores=[...(g.players||[])].sort((a,b)=>a.total-b.total).map(p=>'<div class="history-score"><span>'+(g.winnerIds||[]).includes(p.id)?'👑 ':'')+esc(p.name)+'</span><strong>'+Number(p.total||0)+' Punkte</strong></div>').join('');
+  const scores=[...(g.players||[])].sort((a,b)=>a.total-b.total).map(p=>'<div class="history-score"><span>'+((g.winnerIds||[]).includes(p.id)?'👑 ':'')+esc(p.name)+'</span><strong>'+Number(p.total||0)+' Punkte</strong></div>').join('');
   return '<article class="history-game"><div class="history-game-head"><span class="history-date">'+date+'</span><span class="history-count">Partie '+(records.length-index)+'</span></div><div class="history-winner">🏆 '+winnerText+'</div><div class="history-details">'+(g.players||[]).length+' Spieler · '+Number(g.rounds||0)+' Runden · '+formatDuration(Number(g.duration||0))+'</div><div class="history-scores">'+scores+'</div></article>';
  }).join('');
 }
