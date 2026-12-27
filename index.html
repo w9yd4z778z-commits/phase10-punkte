@@ -68,12 +68,19 @@ input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 3px #7774ed20}
 .hidden{display:none!important}
 @media(max-width:370px){body{padding-left:8px;padding-right:8px}.hero{padding:17px}.players-grid,.setup-grid{gap:7px}.player{padding:9px}.player-name{font-size:12px}.phase-pill{font-size:9px;padding:5px 6px}.scorebox strong{font-size:21px}.setup-player{padding:7px}.setup-player input{font-size:12px}}
 
-.game-meta{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
-.meta-card{background:#fff;border:1px solid #ececf5;border-radius:16px;padding:12px;box-shadow:0 4px 14px #25264f08}
-.meta-card small{display:block;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.5px;margin-bottom:5px}
-.meta-card strong{display:block;color:var(--ink);font-size:19px;font-variant-numeric:tabular-nums}
-.meta-card span{font-size:12px;color:#565b75;font-weight:700}
-.phase-task{font-size:11px;line-height:1.35;color:#3e4261;background:#ffffffa8;border-radius:10px;padding:7px 8px;margin:0 0 9px;min-height:42px}
+.game-meta{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:10px;margin:13px 0}
+.meta-card{background:#fff;border:1px solid #ececf5;border-radius:17px;padding:13px;box-shadow:0 5px 16px #25264f0c}
+.meta-card small{display:block;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.65px;margin-bottom:6px}
+.meta-card strong{display:block;color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums}
+.meta-card span{font-size:11px;color:#565b75;font-weight:700}
+.mixer-card{background:linear-gradient(135deg,#292765 0%,#5552c9 58%,#716de9 100%);border:2px solid #7774ed;color:white;box-shadow:0 9px 22px #403da844;position:relative;overflow:hidden}
+.mixer-card:after{content:"🔀";position:absolute;right:9px;bottom:-13px;font-size:54px;opacity:.17;transform:rotate(-12deg)}
+.mixer-card small,.mixer-card span{color:#e8e7ff;position:relative;z-index:1}
+.mixer-card strong{font-size:clamp(20px,5vw,26px);color:#fff;line-height:1.15;overflow-wrap:anywhere;position:relative;z-index:1}
+.timer-card strong{font-size:clamp(19px,4.6vw,23px)}
+.phase-task{font-size:14px;line-height:1.35;color:#49370b;background:linear-gradient(135deg,#fff8dc,#ffefb5);border:1.5px solid #edc85f;border-left:6px solid #d69a12;border-radius:13px;padding:10px 11px;margin:0 0 10px;min-height:60px;box-shadow:0 4px 10px #a67c1812}
+.phase-task-label{font-size:9px;line-height:1.2;font-weight:950;letter-spacing:1px;color:#966400;margin-bottom:5px}
+.phase-task-text{font-size:14px;font-weight:900;color:#4a3606}
 .setup-select{margin:12px 0 4px}
 
 
@@ -140,7 +147,7 @@ button{min-height:46px}
    <div class="stat"><small>PHASEN</small><strong>10</strong></div>
   </div>
  </header>
- <div class="game-meta"><div class="meta-card"><small>⏱️ SPIELDAUER</small><strong id="gameTimer">00:00:00</strong><span>Gesamte Spielzeit</span></div><div class="meta-card"><small>🔀 MISCHDIENST</small><strong id="currentMixer">–</strong><span>Mischt in dieser Runde</span></div></div>
+ <div class="game-meta"><div class="meta-card timer-card"><small>⏱️ SPIELDAUER</small><strong id="gameTimer">00:00:00</strong><span>Gesamte Spielzeit</span></div><div class="meta-card mixer-card"><small>🔀 JETZT MISCHT</small><strong id="currentMixer">–</strong><span>Dieser Spieler ist in dieser Runde dran.</span></div></div>
  <section id="winnerPanel" class="winner-panel hidden" aria-live="polite"></section>
  <div class="section-head"><h2>👥 Spieler & Punkte</h2><span>Aktuelle Phase und Punkte</span></div>
  <div class="players-grid" id="players"></div>
@@ -260,7 +267,7 @@ function render(){
    <div class="player-head"><div class="avatar">${c.emoji}</div><input class="player-name" type="text" maxlength="24" aria-label="Name von ${esc(p.name)}" value="${esc(p.name)}" data-name="${p.id}"><span class="phase-pill">${completed?'FERTIG':'P'+p.phase}</span></div>
    <div class="phase-info"><span>${phaseLabel}</span><span>${completed?'10/10':p.phase+'/10'}</span></div>
    <div class="progress"><span style="width:${pct}%"></span></div>
-   <div class="phase-task"><b>Aktuelle Aufgabe:</b><br>${esc(task)}</div>
+   <div class="phase-task"><div class="phase-task-label">AKTUELLE PHASENAUFGABE · PHASE ${completed?10:p.phase}</div><div class="phase-task-text">${esc(task)}</div></div>
    <div class="scorebox"><small>GESAMTPUNKTE</small><strong>${p.total}</strong></div>
    <label class="field-label" for="entry-${p.id}">PUNKTE DIESER RUNDE</label>
    <input id="entry-${p.id}" type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="0" value="${esc(p.entry)}" data-entry="${p.id}" ${state.finished?'disabled':''}>
