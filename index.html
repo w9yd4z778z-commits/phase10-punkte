@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'self'; frame-src 'none'; media-src 'none'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#24245d">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -251,7 +252,7 @@ input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 4px rgba(119,116,
   </select>
   <div class="section-head"><h2 style="font-size:15px">✍️ Name und Selfie</h2><span>Foto optional</span></div>
   <div class="setup-grid" id="setupNames"></div>
-  <p class="avatar-help">Tippe auf das Kamera-Symbol und nimm ein Selfie mit der Frontkamera auf. Das Foto wird rund zugeschnitten und nur auf diesem Gerät gespeichert.</p>
+  <p class="avatar-help">Tippe auf das Kamera-Symbol und nimm ein Selfie mit der Frontkamera auf. Das Foto wird direkt auf diesem Gerät verarbeitet und nur im lokalen App-Speicher abgelegt. Die App überträgt keine Fotos an Server.</p>
   <div class="setup-select"><label class="count-label" for="firstMixer">WER MISCHT ZUERST?</label><select id="firstMixer"></select></div>
   <button class="primary full" id="startGame">🎲 Spiel starten</button>
  </section>
