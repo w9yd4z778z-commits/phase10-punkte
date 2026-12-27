@@ -67,6 +67,14 @@ input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 3px #7774ed20}
 .note{font-size:11px;color:var(--muted);text-align:center;margin:14px 4px 4px;line-height:1.5}
 .hidden{display:none!important}
 @media(max-width:370px){body{padding-left:8px;padding-right:8px}.hero{padding:17px}.players-grid,.setup-grid{gap:7px}.player{padding:9px}.player-name{font-size:12px}.phase-pill{font-size:9px;padding:5px 6px}.scorebox strong{font-size:21px}.setup-player{padding:7px}.setup-player input{font-size:12px}}
+
+.game-meta{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.meta-card{background:#fff;border:1px solid #ececf5;border-radius:16px;padding:12px;box-shadow:0 4px 14px #25264f08}
+.meta-card small{display:block;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.5px;margin-bottom:5px}
+.meta-card strong{display:block;color:var(--ink);font-size:19px;font-variant-numeric:tabular-nums}
+.meta-card span{font-size:12px;color:#565b75;font-weight:700}
+.phase-task{font-size:11px;line-height:1.35;color:#3e4261;background:#ffffffa8;border-radius:10px;padding:7px 8px;margin:0 0 9px;min-height:42px}
+.setup-select{margin:12px 0 4px}
 </style>
 </head>
 <body>
@@ -85,6 +93,7 @@ input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 3px #7774ed20}
   </select>
   <div class="section-head"><h2 style="font-size:15px">✍️ Spielernamen</h2><span>Jeder trägt sich selbst ein</span></div>
   <div class="setup-grid" id="setupNames"></div>
+  <div class="setup-select"><label class="count-label" for="firstMixer">WER MISCHT ZUERST?</label><select id="firstMixer"></select></div>
   <button class="primary full" id="startGame">🎲 Spiel starten</button>
  </section>
  <p class="note">Für 2 bis 6 Spieler · Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
@@ -100,6 +109,7 @@ input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 3px #7774ed20}
    <div class="stat"><small>PHASEN</small><strong>10</strong></div>
   </div>
  </header>
+ <div class="game-meta"><div class="meta-card"><small>⏱️ SPIELDAUER</small><strong id="gameTimer">00:00:00</strong><span>Gesamte Spielzeit</span></div><div class="meta-card"><small>🔀 MISCHDIENST</small><strong id="currentMixer">–</strong><span>Mischt in dieser Runde</span></div></div>
  <section id="winnerPanel" class="winner-panel hidden" aria-live="polite"></section>
  <div class="section-head"><h2>👥 Spieler & Punkte</h2><span>Aktuelle Phase und Punkte</span></div>
  <div class="players-grid" id="players"></div>
@@ -123,12 +133,34 @@ const colors=[
 ];
 let draftNames=['','','','','',''];
 let state=null;
+const phaseTasks=['2 Drillinge','1 Drilling + 1 Viererfolge','1 Vierling + 1 Viererfolge','1 Siebenerfolge','1 Achterfolge','1 Neunerfolge','2 Vierlinge','7 Karten einer Farbe','1 Fünfling + 1 Zwilling','1 Fünfling + 1 Drilling'];
+let timerHandle=null;
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function clone(x){return JSON.parse(JSON.stringify(x));}
 function save(){try{if(state)localStorage.setItem('phase10-state-v2',JSON.stringify(state));}catch(e){console.warn('Spielstand konnte nicht gespeichert werden.',e);}}
 function showSetup(){ $('setupScreen').classList.remove('hidden');$('gameScreen').classList.add('hidden');renderSetup(); }
-function showGame(){ $('setupScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');render(); }
+function showGame(){ $('setupScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');render();startTimerDisplay(); }
+function updateMixerOptions(){
+ const sel=$('firstMixer');if(!sel)return;
+ const count=Number($('playerCount').value)||4;const previous=sel.value;sel.innerHTML='';
+ for(let i=0;i<count;i++){const opt=document.createElement('option');opt.value=String(i+1);opt.textContent=draftNames[i].trim()||('Spieler '+(i+1));sel.appendChild(opt);}
+ if([...sel.options].some(o=>o.value===previous))sel.value=previous;
+}
+function formatDuration(ms){
+ const sec=Math.max(0,Math.floor(ms/1000));
+ const h=String(Math.floor(sec/3600)).padStart(2,'0');
+ const m=String(Math.floor(sec%3600/60)).padStart(2,'0');
+ const s=String(sec%60).padStart(2,'0');
+ return h+':'+m+':'+s;
+}
+function updateTimer(){
+ if(!state)return;
+ const end=state.finishedAt||Date.now();
+ const elapsed=(state.elapsedBeforeStart||0)+(state.startedAt?end-state.startedAt:0);
+ $('gameTimer').textContent=formatDuration(elapsed);
+}
+function startTimerDisplay(){if(timerHandle)clearInterval(timerHandle);updateTimer();timerHandle=setInterval(updateTimer,1000);}
 function renderSetup(){
  const count=Number($('playerCount').value)||4;
  const root=$('setupNames');root.innerHTML='';
@@ -137,11 +169,14 @@ function renderSetup(){
   item.innerHTML=`<span class="setup-avatar" style="background:${colors[i].bg}">${colors[i].emoji}</span><input type="text" maxlength="24" autocomplete="off" placeholder="Name Spieler ${i+1}" aria-label="Name Spieler ${i+1}" value="${esc(draftNames[i])}" data-draft="${i}">`;
   root.appendChild(item);
  }
- root.querySelectorAll('[data-draft]').forEach(input=>input.addEventListener('input',e=>{draftNames[Number(e.target.dataset.draft)]=e.target.value;}));
+ root.querySelectorAll('[data-draft]').forEach(input=>input.addEventListener('input',e=>{draftNames[Number(e.target.dataset.draft)]=e.target.value;updateMixerOptions();}));
+ updateMixerOptions();
 }
 function createGame(){
  const count=Number($('playerCount').value)||4;
- state={round:1,nextId:count+1,players:Array.from({length:count},(_,i)=>({id:i+1,name:draftNames[i].trim()||`Spieler ${i+1}`,phase:1,total:0,entry:''})),done:[],history:[],finished:false,winnerIds:[]};
+ const players=Array.from({length:count},(_,i)=>({id:i+1,name:draftNames[i].trim()||('Spieler '+(i+1)),phase:1,total:0,entry:''}));
+ const firstMixerId=Number($('firstMixer').value)||players[0].id;
+ state={round:1,nextId:count+1,players,done:[],history:[],finished:false,winnerIds:[],firstMixerId,mixerId:firstMixerId,startedAt:Date.now(),finishedAt:null,elapsedBeforeStart:0};
  save();showGame();
 }
 function render(){
@@ -151,12 +186,13 @@ function render(){
  state.players.forEach((p,i)=>{
   const c=colors[i%colors.length];const completed=p.phase>10;const el=document.createElement('section');
   el.className='player'+(completed?' finished-player':'');el.style.background=c.bg;
-  const phaseLabel=completed?'🏁 Phase 10':`Phase ${p.phase} von 10`;
+  const phaseLabel=completed?'🏁 Phase 10':('Phase '+p.phase+' von 10');const task=completed?'Alle 10 Phasen geschafft!':phaseTasks[p.phase-1];
   const pct=completed?100:(p.phase-1)*10;
   el.innerHTML=`
    <div class="player-head"><div class="avatar">${c.emoji}</div><input class="player-name" type="text" maxlength="24" aria-label="Name von ${esc(p.name)}" value="${esc(p.name)}" data-name="${p.id}"><span class="phase-pill">${completed?'FERTIG':'P'+p.phase}</span></div>
    <div class="phase-info"><span>${phaseLabel}</span><span>${completed?'10/10':p.phase+'/10'}</span></div>
    <div class="progress"><span style="width:${pct}%"></span></div>
+   <div class="phase-task"><b>Aktuelle Aufgabe:</b><br>${esc(task)}</div>
    <div class="scorebox"><small>GESAMTPUNKTE</small><strong>${p.total}</strong></div>
    <label class="field-label" for="entry-${p.id}">PUNKTE DIESER RUNDE</label>
    <input id="entry-${p.id}" type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="0" value="${esc(p.entry)}" data-entry="${p.id}" ${state.finished?'disabled':''}>
@@ -167,6 +203,7 @@ function render(){
  root.querySelectorAll('[data-entry]').forEach(x=>x.addEventListener('input',e=>{const p=state.players.find(v=>v.id===Number(e.target.dataset.entry));if(p){p.entry=e.target.value;save();}}));
  root.querySelectorAll('[data-done]').forEach(x=>x.addEventListener('change',e=>{const id=Number(e.target.dataset.done);state.done=e.target.checked?[...state.done,id]:state.done.filter(v=>v!==id);save();}));
  $('roundActions').classList.toggle('hidden',state.finished);$('undo').disabled=!state.history.length;
+ const mixer=state.players.find(p=>p.id===state.mixerId);$('currentMixer').textContent=mixer?mixer.name:'–';updateTimer();
  $('rankingCaption').textContent=state.finished?'Endstand':'Niedrigste Punktzahl vorne';
  renderRanking();renderWinner();
 }
@@ -188,7 +225,7 @@ function finishRound(){
  const invalid=state.players.find(p=>p.entry!==''&&(!Number.isInteger(Number(p.entry))||Number(p.entry)<0||Number(p.entry)>9999));
  if(invalid){alert(`Bitte prüfe die Punkteingabe von ${invalid.name}. Erlaubt sind ganze Zahlen von 0 bis 9999.`);return;}
  if(!confirm('Runde abschließen? Die eingetragenen Punkte werden addiert und geschaffte Phasen weitergezählt.'))return;
- state.history.push({round:state.round,players:clone(state.players),done:[...state.done],finished:state.finished,winnerIds:[...state.winnerIds]});
+ state.history.push({round:state.round,players:clone(state.players),done:[...state.done],finished:state.finished,winnerIds:[...state.winnerIds],mixerId:state.mixerId});
  const completedThisRound=new Set(state.done);
  state.players=state.players.map(p=>({...p,total:p.total+(p.entry===''?0:Number(p.entry)),phase:completedThisRound.has(p.id)?Math.min(11,p.phase+1):p.phase,entry:''}));
  const phase10Finishers=state.players.filter(p=>p.phase>10);
@@ -196,20 +233,22 @@ function finishRound(){
  if(phase10Finishers.length){
   const lowest=Math.min(...phase10Finishers.map(p=>p.total));
   state.winnerIds=phase10Finishers.filter(p=>p.total===lowest).map(p=>p.id);state.finished=true;
- }else{state.round++;}
+ }else{state.round++;const idx=state.players.findIndex(p=>p.id===state.mixerId);state.mixerId=state.players[(idx+1)%state.players.length].id;}
+ if(state.finished)state.finishedAt=Date.now();
  save();render();
 }
 function undoRound(){
  if(!state.history.length)return;
- const previous=state.history.pop();state.round=previous.round;state.players=previous.players;state.done=previous.done;state.finished=previous.finished;state.winnerIds=previous.winnerIds||[];save();render();
+ const previous=state.history.pop();state.round=previous.round;state.players=previous.players;state.done=previous.done;state.finished=previous.finished;state.winnerIds=previous.winnerIds||[];state.mixerId=previous.mixerId||state.firstMixerId;state.finishedAt=null;save();render();
 }
 function startNewGame(){
  if(!confirm('Ein neues Spiel einrichten? Der aktuelle Spielstand bleibt nicht in der laufenden Partie erhalten.'))return;
- draftNames=Array(6).fill('');$('playerCount').value='4';state=null;
+ draftNames=Array(6).fill('');$('playerCount').value='4';state=null;if(timerHandle){clearInterval(timerHandle);timerHandle=null;}
  try{localStorage.removeItem('phase10-state-v2');localStorage.removeItem('phase10-state');}catch(e){}
  showSetup();
 }
 $('playerCount').addEventListener('change',renderSetup);
+$('firstMixer').addEventListener('change',()=>{});
 $('startGame').addEventListener('click',createGame);
 $('finish').addEventListener('click',finishRound);
 $('undo').addEventListener('click',undoRound);
@@ -220,8 +259,8 @@ try{
  if(saved){
   const old=JSON.parse(saved);
   if(old&&Array.isArray(old.players)&&old.players.length>=2){
-   state={round:old.round||1,nextId:old.nextId||Math.max(...old.players.map(p=>p.id))+1,players:old.players.map(p=>({...p,entry:p.entry??''})),done:old.done||[],history:(old.history||[]).map(h=>typeof h==='string'?JSON.parse(h):h),finished:!!old.finished,winnerIds:old.winnerIds||[]};
-   if(!state.finished&&state.players.some(p=>p.phase>10)){const f=state.players.filter(p=>p.phase>10);const low=Math.min(...f.map(p=>p.total));state.winnerIds=f.filter(p=>p.total===low).map(p=>p.id);state.finished=true;}
+   state={round:old.round||1,nextId:old.nextId||Math.max(...old.players.map(p=>p.id))+1,players:old.players.map(p=>({...p,entry:p.entry??''})),done:old.done||[],history:(old.history||[]).map(h=>typeof h==='string'?JSON.parse(h):h),finished:!!old.finished,winnerIds:old.winnerIds||[],firstMixerId:old.firstMixerId||old.players[0].id,mixerId:old.mixerId||old.firstMixerId||old.players[0].id,startedAt:old.startedAt||Date.now(),finishedAt:old.finishedAt||(old.finished?Date.now():null),elapsedBeforeStart:old.elapsedBeforeStart||0};
+   if(!state.finished&&state.players.some(p=>p.phase>10)){const f=state.players.filter(p=>p.phase>10);const low=Math.min(...f.map(p=>p.total));state.winnerIds=f.filter(p=>p.total===low).map(p=>p.id);state.finished=true;state.finishedAt=Date.now();}
    save();showGame();
   }else showSetup();
  }else showSetup();
