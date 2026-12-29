@@ -150,6 +150,7 @@ function renderTable() {
 function renderPhaseControls() {
   const player = roomData?.players?.[currentUser?.uid];
   const specs = phaseSpecsFor(player);
+  selectedGroups = Array.from({ length: specs.length }, (_, index) => selectedGroups[index] || []);
   const select = byId("onlinePhaseGroup");
   select.innerHTML = specs.map((spec, index) =>
     '<option value="' + index + '">Gruppe ' + (index + 1) + ': ' +
