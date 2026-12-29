@@ -278,10 +278,10 @@ async function initializeOnline() {
   }
   try {
     const [appModule, authModule, databaseModule, functionsModule] = await Promise.all([
-      import("https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js"),
-      import("https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js"),
-      import("https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js"),
-      import("https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js")
+      import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js"),
+      import("https://www.gstatic.com/firebasejs/13.5.1/firebase-functions.js")
     ]);
     firebaseModules = { ...appModule, ...authModule, ...databaseModule, ...functionsModule };
     app = appModule.initializeApp(config);
@@ -363,8 +363,10 @@ byId("onlineHand").addEventListener("click", event => {
     if (!selectedGroups[activeGroup]) selectedGroups[activeGroup] = [];
     const group = selectedGroups[activeGroup];
     const index = group.indexOf(id);
-    if (index >= 0) group.splice(index, 1);
-    else if (group.length < (specs[activeGroup]?.count || 0)) group.push(id);
+    if (index >= 0) {
+      group.splice(index, 1);
+      selectedCardId = "";
+    } else if (group.length < (specs[activeGroup]?.count || 0)) group.push(id);
   }
   renderHand();
 });
