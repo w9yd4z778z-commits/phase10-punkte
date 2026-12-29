@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'self'; frame-src 'none'; media-src 'none'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://*.googleapis.com https://*.cloudfunctions.net; form-action 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'; media-src 'none'; worker-src 'self' blob:">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#24245d">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -235,6 +235,39 @@ input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 4px rgba(119,116,
 .avatar-initials{width:100%;height:100%;display:grid;place-items:center;border-radius:inherit;background:linear-gradient(145deg,#eeedff,#dcdafa);color:#4d4a9d;font-size:13px;font-weight:950;letter-spacing:-.4px;line-height:1;text-transform:uppercase;}
 .avatar-help{font-size:11px;color:#777b91;margin:2px 2px 0;line-height:1.45}
 @media(max-width:390px){.setup-player{padding:7px;gap:6px;min-height:68px}.setup-avatar-button{flex-basis:46px;min-width:46px}.setup-avatar-button .setup-avatar{width:39px;height:39px}.player .avatar-button{width:35px;height:35px}}
+
+/* Online-Spiel */
+.online-note{font-size:12px;line-height:1.5;color:var(--muted);margin:7px 0 12px}
+.online-row{display:flex;gap:8px;align-items:center;margin-top:9px}
+.online-row input{min-width:0;flex:1;padding:13px;border:1.5px solid #e0e2f0;border-radius:13px;font:inherit;font-weight:800;text-transform:uppercase;letter-spacing:2px}
+.online-status{font-size:12px;line-height:1.45;color:#555875;margin-top:10px;min-height:18px}
+.online-code{font-size:30px;font-weight:950;letter-spacing:6px;color:#403d9e;text-align:center;padding:12px;background:#f0efff;border:1px dashed #aaa6f0;border-radius:16px;margin:12px 0}
+.online-player-list{display:grid;gap:7px;margin:12px 0}
+.online-player{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:#f8f8fd;border:1px solid #e7e8f3;border-radius:13px;font-size:13px}
+.online-player small{color:var(--muted)}
+.online-table{display:grid;gap:10px;margin:12px 0}
+.online-table-player{background:#f8f8fd;border:1px solid #e7e8f3;border-radius:15px;padding:11px}
+.online-table-player h3{margin:0 0 7px;font-size:13px;color:var(--ink)}
+.online-group{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+.playing-card{appearance:none;min-height:57px;min-width:43px;padding:7px 6px;border:2px solid #dfe1ed;border-radius:9px;background:#fff;color:#252743;font-weight:950;box-shadow:0 3px 8px #25264f12;display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+.playing-card small{font-size:9px;font-weight:750;color:#6b6f83}
+.playing-card.blue{border-color:#5c91df;color:#2457a5;background:#edf5ff}
+.playing-card.green{border-color:#57bd91;color:#16764d;background:#ecfbf3}
+.playing-card.red{border-color:#e7838f;color:#a52e42;background:#fff0f2}
+.playing-card.yellow{border-color:#e5c34b;color:#83630a;background:#fff9dd}
+.playing-card.wild{border-color:#8f77dc;background:linear-gradient(135deg,#e9e5ff,#f9e3ed,#e4f8ef);color:#4b3b99}
+.playing-card.skip{border-color:#8b8da0;color:#505266;background:#f1f2f7}
+.playing-card.selected{outline:3px solid #5b57d5;outline-offset:2px;transform:translateY(-3px)}
+.online-hand{display:flex;gap:7px;overflow-x:auto;padding:7px 3px 12px;min-height:80px}
+.online-hand .playing-card{flex:0 0 54px}
+.online-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.online-controls button{min-width:0}
+.online-controls .wide{grid-column:1/-1}
+.online-info{padding:10px 12px;border-radius:13px;background:#f1f0ff;color:#413e92;font-size:12px;font-weight:800;line-height:1.4;margin:9px 0}
+.online-select{width:100%;margin:7px 0;padding:11px;border:1px solid #dfe1f0;border-radius:12px;background:#fff;font:inherit;font-size:13px}
+.online-hand-count{color:var(--muted);font-size:10px}
+@media(max-width:390px){.online-row{flex-wrap:wrap}.online-code{font-size:25px}.online-controls{gap:6px}.playing-card{min-width:39px}}
+
 </style>
 </head>
 <body>
@@ -257,10 +290,75 @@ input[type=number]:focus{border-color:#7774ed;box-shadow:0 0 0 4px rgba(119,116,
   <div class="setup-select"><label class="count-label" for="firstMixer">WER MISCHT ZUERST?</label><select id="firstMixer"></select></div>
   <button class="primary full" id="startGame">🎲 Spiel starten</button>
  </section>
+ <section class="panel" id="onlineSetupPanel">
+  <h2>🌍 Online mit Freunden spielen</h2>
+  <p class="online-note">Erstelle einen privaten Spielraum und teile den sechsstelligen Code. Jeder spielt auf seinem eigenen Gerät. Für den Online-Modus ist einmalig die Firebase-Verbindung einzurichten.</p>
+  <label class="count-label" for="onlinePlayerName">DEIN SPIELERNAME</label>
+  <input id="onlinePlayerName" type="text" maxlength="24" autocomplete="nickname" placeholder="Dein Name" style="width:100%;padding:12px;border:1.5px solid #e0e2f0;border-radius:13px">
+  <div class="online-row">
+   <button class="primary" id="onlineCreateRoom" type="button">Raum erstellen</button>
+   <input id="onlineRoomCode" type="text" maxlength="6" placeholder="CODE" aria-label="Einladungscode">
+  </div>
+  <button class="secondary full" id="onlineJoinRoom" type="button">Mit Code beitreten</button>
+  <div class="online-status" id="onlineSetupStatus" role="status" aria-live="polite">Online-Modus wird vorbereitet …</div>
+ </section>
  <p class="note">Für 2 bis 6 Spieler · Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
  <section class="panel" style="margin-top:14px"><h2>⏱️ Spielzeit</h2><p class="intro">Die Stoppuhr startet automatisch, sobald du auf „Spiel starten“ tippst.</p><div class="meta-card"><strong>00:00:00</strong><span>Bereit zum Start</span></div></section>
  <section class="panel" style="margin-top:14px"><h2>📋 Die 10 Phasen</h2><ol class="phase-list" style="padding-left:24px;line-height:1.9;margin-bottom:0"><li>2 Drillinge</li><li>1 Drilling + 1 Viererfolge</li><li>1 Vierling + 1 Viererfolge</li><li>1 Siebenerfolge</li><li>1 Achterfolge</li><li>1 Neunerfolge</li><li>2 Vierlinge</li><li>7 Karten einer Farbe</li><li>1 Fünfling + 1 Zwilling</li><li>1 Fünfling + 1 Drilling</li></ol></section>
  <section class="history-wrap"><button class="history-toggle" id="historyToggle" type="button"><span><b>🏆 Vergangene Partien</b><small>Ergebnisse und Spielzeiten ansehen</small></span><span class="history-count" id="historyCount">0</span></button><div id="historyContent" class="hidden"><div id="historyList" class="history-list"></div><button id="clearHistory" class="history-clear hidden" type="button">Spielhistorie löschen</button></div></section>
+</section>
+
+<section id="onlineGameScreen" class="hidden">
+ <header class="hero">
+  <div class="hero-top"><span class="kicker">🎴 PHASE 10 ONLINE</span><span class="round-tag" id="onlineRoundTag">LOBBY</span></div>
+  <h1>ONLINE-PARTIE</h1>
+  <div class="subtitle">Spiele live mit Freunden – jeder auf seinem eigenen Gerät.</div>
+ </header>
+ <section class="panel" id="onlineLobby">
+  <h2>🔐 Privater Spielraum</h2>
+  <div class="online-code" id="onlineGameCode">------</div>
+  <button class="secondary full" id="onlineCopyInvite" type="button">Einladungslink kopieren</button>
+  <div class="online-player-list" id="onlineLobbyPlayers"></div>
+  <div class="online-info" id="onlineLobbyInfo">Warte auf Mitspieler …</div>
+  <button class="green full hidden" id="onlineStartGame" type="button">🎲 Partie starten</button>
+  <button class="secondary full" id="onlineExitLobby" type="button">Zurück</button>
+ </section>
+ <section class="panel hidden" id="onlinePlay">
+  <div class="section-head" style="margin-top:0"><h2>🃏 Spieltisch</h2><span id="onlineRoundLabel">Runde 1</span></div>
+  <div class="online-info" id="onlineTurnInfo">Verbindung wird hergestellt …</div>
+  <div class="game-meta">
+   <div class="meta-card"><small>🂠 KARTENSTAPEL</small><strong id="onlineDeckCount">–</strong><span>verdeckte Karten</span></div>
+   <div class="meta-card"><small>🗑️ ABLAGE</small><div id="onlineDiscardTop">–</div><span>oberste Karte</span></div>
+  </div>
+  <div class="section-head"><h2>Ausgelegte Phasen</h2><span>Alle sehen diese Karten</span></div>
+  <div class="online-table" id="onlineTable"></div>
+  <div class="section-head"><h2>Deine Karten</h2><span id="onlineHandCount" class="online-hand-count">0 Karten</span></div>
+  <div class="online-hand" id="onlineHand"></div>
+  <div class="online-info" id="onlineActionInfo">Wähle eine Aktion.</div>
+  <div class="online-controls">
+   <button class="primary" id="onlineDrawDeck" type="button">Vom Stapel ziehen</button>
+   <button class="secondary" id="onlineDrawDiscard" type="button">Ablage ziehen</button>
+  </div>
+  <div id="onlinePhaseControls">
+   <label class="count-label" for="onlinePhaseGroup">KARTEN FÜR PHASE ZUORDNEN</label>
+   <select class="online-select" id="onlinePhaseGroup"></select>
+   <button class="green full" id="onlineLayPhase" type="button">Phase auslegen</button>
+  </div>
+  <label class="count-label" for="onlineTargetGroup">KARTE AN EINE AUSLAGE ANLEGEN</label>
+  <select class="online-select" id="onlineTargetGroup"><option value="">Auslage wählen …</option></select>
+  <button class="secondary full" id="onlineHitCard" type="button">Ausgewählte Karte anlegen</button>
+  <label class="count-label" for="onlineSkipTarget">BEI AUSSETZ-KARTE: WER SOLL AUSSETZEN?</label>
+  <select class="online-select" id="onlineSkipTarget"><option value="">Spieler auswählen …</option></select>
+  <button class="primary full" id="onlineDiscardCard" type="button">Ausgewählte Karte ablegen</button>
+  <button class="secondary full" id="onlineLeaveGame" type="button">Online-Partie verlassen</button>
+ </section>
+ <section class="panel hidden" id="onlineFinished">
+  <h2>🏆 Partie beendet</h2>
+  <div id="onlineWinnerInfo" class="online-info"></div>
+  <div class="online-player-list" id="onlineFinalPlayers"></div>
+  <button class="secondary full" id="onlineFinishedBack" type="button">Zurück zum Start</button>
+ </section>
+ <div class="online-status" id="onlineGameStatus" role="status" aria-live="polite"></div>
 </section>
 
 <section id="gameScreen" class="hidden">
@@ -580,5 +678,7 @@ try{
 }catch(e){state=null;showSetup();}
 if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 </script>
+<script src="./firebase-config.js"></script>
+<script type="module" src="./online.js"></script>
 </body>
 </html>
