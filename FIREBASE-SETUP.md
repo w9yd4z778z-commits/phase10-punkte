@@ -26,12 +26,12 @@ Das GitHub-Projekt enthält jetzt das Backend und restriktive Datenbankregeln. E
 
 ## Wichtige Hinweise
 
-- Cloud Functions werden in `europe-west1` ausgeführt.
+- Cloud Functions werden in `europe-west1` ausgeführt (Belgien). Die Realtime Database ebenfalls in `europe-west1` erstellen; ihren genauen Datenbank-Link kopierst du anschließend aus der Firebase-Web-App-Konfiguration.
 - Die Web-Konfiguration enthält nur öffentliche Projektkennungen. Niemals einen Service-Account-Schlüssel oder Admin-Private-Key in die App oder in GitHub eintragen.
 - Die Datenbankregeln erlauben Clients keine Schreibzugriffe. Der Server verwaltet Karten, Zugreihenfolge und Spielstand.
 - Jeder angemeldete Spieler kann nur die eigene Hand lesen. Der geheime Kartenstapel bleibt ausschließlich auf dem Server.
 - Die Functions setzen anonyme Firebase-Anmeldung voraus.
-- In der Firebase-Konsole kann für Functions die Aktivierung der Abrechnung (Blaze) erforderlich sein. Es fallen dadurch nicht automatisch hohe Kosten an; Limits und Budgetwarnungen sollten vor dem Spielen gesetzt werden.
+- Für das Bereitstellen von Cloud Functions ist der kostenpflichtige Blaze-Tarif mit hinterlegtem Abrechnungskonto erforderlich. Das bedeutet nicht, dass automatisch hohe Kosten entstehen; Gebühren hängen von der tatsächlichen Nutzung ab. Lege vor dem Spielen ein Budget und Kostenbenachrichtigungen in Google Cloud fest.
 
 ## Noch ausstehend
 
