@@ -437,9 +437,10 @@ exports.hitCard = onCall(async request => {
     if (!canAddToGroup(group, card)) fail("failed-precondition", "Diese Karte passt nicht an die ausgewählte Ablagegruppe.");
     next.hands[uid] = hand.filter((_, i) => i !== index);
     next.table[targetUid][groupIndex].cards.push(card);
+    if (next.hands[uid].length === 0) settleRound(next, uid);
   });
   await publishState(code, secret);
-  return { handCount: secret.hands[uid].length };
+  return { handCount: secret.hands[uid].length, status: secret.status, round: secret.round };
 });
 
 exports.discardCard = onCall(async request => {
