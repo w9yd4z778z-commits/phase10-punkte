@@ -48,7 +48,7 @@ function playerName() {
 }
 function callFunction(name, data) {
   if (!functions) throw new Error("Firebase ist noch nicht eingerichtet.");
-  return functions.httpsCallable(name)(data).then(result => result.data);
+  return firebaseModules.httpsCallable(functions, name)(data).then(result => result.data);
 }
 function showOnlineScreen() {
   byId("setupScreen").classList.add("hidden");
@@ -77,8 +77,12 @@ async function ensureSignedIn() {
     currentUser = auth.currentUser;
     return currentUser;
   }
-  if (!authPromise) authPromise = auth.signInAnonymously().then(result => {
-    currentUser = result.user;
+  if (!authPromise) authPromise = auth.authStateReady().then(async () => {
+    if (auth.currentUser) return auth.currentUser;
+    const result = await firebaseModules.signInAnonymously(auth);
+    return result.user;
+  }).then(user => {
+    currentUser = user;
     return currentUser;
   }).finally(() => { authPromise = null; });
   return authPromise;
@@ -396,7 +400,9 @@ byId("onlineDiscardCard").addEventListener("click", async () => {
 });
 async function leaveOnlineRoom() {
   try {
-    if (roomData?.status === "lobby") await callFunction("leaveRoom", { code: roomCode });
+    if (roomData?.status === "lobby" && currentUser?.uid !== roomData?.hostUid) {
+      await callFunction("leaveRoom", { code: roomCode });
+    }
   } catch (error) {
     gameStatus(error.message || "Der Raum konnte nicht verlassen werden.", true);
     return;
