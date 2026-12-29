@@ -115,6 +115,7 @@ async function publishState(code, secret, extra = {}) {
     round: secret.round || 0,
     deckCount: (secret.deck || []).length,
     discardTop: topDiscard(secret),
+    drawnThisTurn: !!secret.drawnThisTurn,
     table: secret.table || {},
     players,
     winnerIds: secret.winnerIds || [],
