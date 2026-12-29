@@ -1,0 +1,38 @@
+# Firebase einmalig einrichten
+
+Das GitHub-Projekt enthält jetzt das Backend und restriktive Datenbankregeln. Ein Firebase-Projekt kann nicht automatisch in deinem Google-Konto angelegt werden: Dafür ist eine Anmeldung und Bestätigung in deinem Konto erforderlich.
+
+## Einmalige Einrichtung in Firebase
+
+1. Öffne https://console.firebase.google.com/ und melde dich mit deinem Google-Konto an.
+2. Erstelle ein Projekt mit dem Namen `phase10-online`. Google Analytics kannst du für diesen Prototyp deaktiviert lassen.
+3. Öffne **Projektübersicht > App hinzufügen > Web** und registriere die Web-App als `Phase 10 Online`.
+4. Kopiere die Web-Konfiguration aus **Projekteinstellungen > Allgemein > Deine Apps**. Trage sie in `firebase-config.js` ein und ersetze dort `window.PHASE10_FIREBASE_CONFIG = null;` durch das Objekt aus dem Kommentar.
+5. Öffne **Authentication > Sign-in method** und aktiviere **Anonym**.
+6. Öffne **Realtime Database > Datenbank erstellen** und wähle eine europäische Region. Die Standarddatenbank soll auf `europe-west1` liegen.
+7. Lege lokal die Firebase CLI an und melde dich an:
+   ```bash
+   npm install -g firebase-tools
+   firebase login
+   ```
+8. Klone den Branch `feature/online-multiplayer`, kopiere `.firebaserc.example` nach `.firebaserc` und ersetze den Beispielwert durch deine Firebase Project ID.
+9. Installiere die Functions-Abhängigkeiten und deploye:
+   ```bash
+   cd functions
+   npm install
+   cd ..
+   firebase deploy --only database,functions
+   ```
+
+## Wichtige Hinweise
+
+- Cloud Functions werden in `europe-west1` ausgeführt.
+- Die Web-Konfiguration enthält nur öffentliche Projektkennungen. Niemals einen Service-Account-Schlüssel oder Admin-Private-Key in die App oder in GitHub eintragen.
+- Die Datenbankregeln erlauben Clients keine Schreibzugriffe. Der Server verwaltet Karten, Zugreihenfolge und Spielstand.
+- Jeder angemeldete Spieler kann nur die eigene Hand lesen. Der geheime Kartenstapel bleibt ausschließlich auf dem Server.
+- Die Functions setzen anonyme Firebase-Anmeldung voraus.
+- In der Firebase-Konsole kann für Functions die Aktivierung der Abrechnung (Blaze) erforderlich sein. Es fallen dadurch nicht automatisch hohe Kosten an; Limits und Budgetwarnungen sollten vor dem Spielen gesetzt werden.
+
+## Noch ausstehend
+
+Nach dem Anlegen des Projekts müssen die Konfigurationswerte in `firebase-config.js` eingetragen und die Functions sowie Datenbankregeln deployed werden. Vorher ist der Online-Modus noch nicht live.
