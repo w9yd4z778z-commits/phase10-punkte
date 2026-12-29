@@ -6,13 +6,13 @@ Das GitHub-Projekt enthält jetzt das Backend und restriktive Datenbankregeln. E
 
 1. Öffne https://console.firebase.google.com/ und melde dich mit deinem Google-Konto an.
 2. Erstelle ein Projekt mit dem Namen `phase10-online`. Google Analytics kannst du für diesen Prototyp deaktiviert lassen.
-3. Öffne **Projektübersicht > App hinzufügen > Web** und registriere die Web-App als `Phase 10 Online`.
-4. Kopiere die Web-Konfiguration aus **Projekteinstellungen > Allgemein > Deine Apps**. Trage sie in `firebase-config.js` ein und ersetze dort `window.PHASE10_FIREBASE_CONFIG = null;` durch das Objekt aus dem Kommentar.
-5. Öffne **Authentication > Sign-in method** und aktiviere **Anonym**.
-6. Öffne **Realtime Database > Datenbank erstellen** und wähle eine europäische Region. Die Standarddatenbank soll auf `europe-west1` liegen.
+3. Öffne **Realtime Database > Datenbank erstellen** und wähle `europe-west1` (Belgien). Die Datenbankregion kann später nicht mehr geändert werden.
+4. Öffne **Projektübersicht > App hinzufügen > Web** und registriere die Web-App als `Phase 10 Online`.
+5. Kopiere die Web-Konfiguration aus **Projekteinstellungen > Allgemein > Deine Apps**. Trage sie in `firebase-config.js` ein und ersetze dort `window.PHASE10_FIREBASE_CONFIG = null;` durch das Objekt aus dem Kommentar. Wichtig: Der `databaseURL`-Wert muss genau der Datenbank-URL aus der Firebase-Konsole entsprechen.
+6. Öffne **Authentication > Sign-in method** und aktiviere **Anonym**.
 7. Lege lokal die Firebase CLI an und melde dich an:
    ```bash
-   npm install -g firebase-tools
+   npm install -g firebase-tools@latest
    firebase login
    ```
 8. Klone den Branch `feature/online-multiplayer`, kopiere `.firebaserc.example` nach `.firebaserc` und ersetze den Beispielwert durch deine Firebase Project ID.
