@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        "public": {
+          ".read": "auth != null && data.child('players').child(auth.uid).exists()",
+          ".write": false
+        },
+        "hands": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('public').child('players').child(auth.uid).exists()",
+            ".write": false
+          }
+        },
+        ".read": false,
+        ".write": false
+      }
+    },
+    "roomSecrets": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}
